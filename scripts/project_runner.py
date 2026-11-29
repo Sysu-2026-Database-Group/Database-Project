@@ -130,6 +130,7 @@ class Report:
                              + list((ROOT / 'app/templates').rglob('*.html'))
                              + list((ROOT / 'app/static').rglob('*.css')) + list((ROOT / 'app/static').rglob('*.js'))
                              + list((ROOT / 'db').glob('*.sql'))
+                             + [ROOT / 'tests/sql_script_helpers.py']
                              + list((ROOT / 'db/checks').glob('application-*.sql'))
                              + [ROOT / 'db/tests/application-baseline.sql', ROOT / 'db/tests/week-10-objects.sql']))
         manifest = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources}
@@ -426,6 +427,7 @@ def full_test(report, config):
     sql_script(report, config, 'week11-cumulative-cases', 'tests/week-11-cumulative.sql', auth_database)
     sql_script(report, config, 'week11-moving-average-cases', 'tests/week-11-moving-average.sql', auth_database)
     sql_script(report, config, 'week11-trigger-cases', 'tests/week-11-trigger.sql', auth_database)
+    sql_script(report, config, 'week12-recursive-query', 'recursive_query.sql', auth_database)
     env = clean_test_environment()
     env.update(BOOKSTORE_TEST_ADMIN_CONNECTION=connection_string(config['server'], auth_database, config['driver']),
                BOOKSTORE_SALE_TEST_ADMIN_CONNECTION=connection_string(config['server'], sale_database, config['driver']),

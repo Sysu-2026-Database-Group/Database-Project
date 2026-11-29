@@ -6,6 +6,8 @@
 
 本目录保存拾光书店数据库项目的 Week 3、Week 4 和 Week 6 SQL 脚本。
 
+第 10—12 周数据库对象与事务增量见[第 10 周](results/week-10/README.md)、[第 11 周](results/week-11/README.md)和[第 12 周](results/week-12/README.md)。Week12 的自动复验由仓库根目录 `.\run.ps1 test` 在新建隔离副本中执行；递归查询仅使用临时分类树，销售/补货演示脚本会写入测试副本，不得在经营库运行。
+
 第七周新增入口基础见 [`entry-foundation.sql`](entry-foundation.sql)、[应用使用说明](../app/README.md)及[入口与权限方案](../docs/design/entry-permissions.md)。它仅向新的 Week7 副本部署，不替换本页第4/6周的基线及固定截面验收。
 
 门店销售在入口基础之后部署 [`sale-entry.sql`](sale-entry.sql)，提供结算预览、事务销售、请求幂等及本人凭证查询；执行结果见[销售验收记录](results/week-7/sale-entry-20261023/README.md)。
@@ -38,6 +40,8 @@ Week 3 建库脚本创建 19 张表、47 个外键并装载 77 行样例数据�
 | `view.sql` | 创建并查询销售明细、商品销售汇总、库存状态三个视图 |
 | `constraint.sql` | 验证合法数据和非法数据；补充会员卡档位的跨行约束测试 |
 | `role.sql` | 创建店长、收银员、库存管理员角色，授予最小权限并测试越权 |
+| `recursive_query.sql` | Week12 临时层级树、递归 CTE、路径/层级及四种根输入的断言 |
+| `order_transaction.sql` / `restock_transaction.sql` | Week12 隔离副本中调用既有销售与收货事务过程，验证提交及同键重放 |
 | `results/` | 执行结果与记录：`week-3/week-3.md` / `week-4/week-4.md` 两份记录 + 各脚本的原始输出（`.txt`） |
 
 ## 2. 从空数据库完整执行

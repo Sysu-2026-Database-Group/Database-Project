@@ -184,6 +184,8 @@
 
 ### dbo-purchase_request
 
+Week12 在应用入口部署时，`db/operations-entry.sql` 会为本表增补收货操作人和时间，并从已有“购入”库存流水回填历史收货信息；缺少对应流水的已收货单会阻止迁移。
+
 | 字段 | SQL Server 类型 | 可空 | 默认值或生成方式 |
 |---|---|---|---|
 | `id` | `bigint` | 否 | `IDENTITY(1,1)` |
@@ -196,17 +198,23 @@
 | `submitted_at` | `datetime2(7)` | 是 | — |
 | `approved_by` | `varchar(11)` | 是 | — |
 | `approved_at` | `datetime2(7)` | 是 | — |
+| `received_by` | `varchar(11)` | 是 | 入库事务写入 |
+| `received_at` | `datetime2(7)` | 是 | 入库事务写入 |
 | `cancelled_by` | `varchar(11)` | 是 | — |
 | `cancelled_at` | `datetime2(7)` | 是 | — |
 
 - 主键 `id`。
 - 唯一约束 `no`。
 - 外键 `approved_by` → `dbo.employee(phone)`。
+- 外键 `received_by` → `dbo.employee(phone)`。
 - 外键 `cancelled_by` → `dbo.employee(phone)`。
 - 外键 `created_by` → `dbo.employee(phone)`。
 - 外键 `submitted_by` → `dbo.employee(phone)`。
 - 外键 `supplier_id` → `dbo.supplier(id)`。
 - CHECK `CK_purchase_request_approved_by_pair` `([approved_by] IS NULL AND [approved_at] IS NULL OR [approved_by] IS NOT NULL AND [approved_at] IS NOT NULL)`。
+- CHECK `CK_purchase_request_received_by_phone`（为空或 11 位数字）。
+- CHECK `CK_purchase_request_receipt_state`（已收货单必须有收货人和时间；其他状态两列均为空）。
+- CHECK `CK_purchase_request_received_time`（收货时间不早于审批时间）。
 - CHECK `CK_purchase_request_approved_by_phone` `([approved_by] IS NULL OR len([approved_by])=(11) AND NOT ([approved_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')`。
 - CHECK `CK_purchase_request_cancelled_by_pair` `([cancelled_by] IS NULL AND [cancelled_at] IS NULL OR [cancelled_by] IS NOT NULL AND [cancelled_at] IS NOT NULL)`。
 - CHECK `CK_purchase_request_cancelled_by_phone` `([cancelled_by] IS NULL OR len([cancelled_by])=(11) AND NOT ([cancelled_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')`。

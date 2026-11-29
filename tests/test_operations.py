@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 from app.errors import AppError
 from app.operations import OperationsService, normalize
 import test_entry_database as entry_fixture
+from sql_script_helpers import execute_sql_script
 
 
 class OperationsServiceTests(unittest.TestCase):
@@ -102,9 +103,8 @@ class OperationsDatabaseTests(unittest.TestCase):
         value['quote'] = json.dumps(quote)
         self.assertEqual(self.service.confirm(self.manager, self.service.signer.dumps(value)), paid)
         self.assertEqual(self.scalar('SELECT TOP(1) fund_after FROM dbo.fund_flow ORDER BY id DESC'), Decimal('20'))
-        key = str(uuid4())
-        received = self.write('receive', dict(id=purchase), key=key)
-        self.assertEqual(self.write('receive', dict(id=purchase), key=key), received)
+        with self.dao.connection('inventory') as connection:
+            execute_sql_script(connection.cursor(), 'restock_transaction.sql')
         self.assertEqual(self.scalar('SELECT stock_total FROM dbo.goods WHERE id=?', goods), 3)
         self.assertEqual(self.scalar('SELECT SUM(quantity) FROM dbo.stock_movement WHERE request_id=?', purchase), 3)
         self.assertEqual(tuple(self.connection.cursor().execute(
@@ -112,6 +112,11 @@ class OperationsDatabaseTests(unittest.TestCase):
             purchase).fetchone()), (0, 3, 3))
         self.assertEqual(self.scalar('SELECT COUNT(*) FROM dbo.fund_flow WHERE request_id=?', purchase), 1)
         self.assertEqual(self.scalar('SELECT status FROM dbo.purchase_request WHERE id=?', purchase), '已收货')
+        received_by, received_at = self.connection.cursor().execute(
+            'SELECT received_by,received_at FROM dbo.purchase_request WHERE id=?', purchase).fetchone()
+        self.assertEqual(received_by, self.inventory['phone'])
+        self.assertIsNotNone(received_at)
+        self.assertEqual(self.scalar("SELECT COUNT(*) FROM api.operation_request WHERE action='receive'"), 1)
         self.assertEqual(self.scalar("SELECT SUM(CASE direction WHEN N'收' THEN amount ELSE -amount END) FROM dbo.fund_flow WHERE reason_type NOT IN (N'注资',N'提现')"), Decimal('-30'))
 
     def test_draft_edit_remove_and_cancellation_preserve_document(self):
@@ -131,6 +136,16 @@ class OperationsDatabaseTests(unittest.TestCase):
             self.write('receive', dict(id=purchase))
         self.assertEqual(caught.exception.code, 'operation_conflict')
         self.assertEqual(self.scalar("SELECT COUNT(*) FROM dbo.goods WHERE toy_code='P2-TEST'"), 0)
+
+    def test_sql_rejects_nonpositive_restock_quantity(self):
+        payload = json.dumps(dict(supplier_id=1, items=[
+            dict(goods_id=3, quantity=0, unit_cost='10.00'),
+        ]), separators=(',', ':'))
+        with self.assertRaises(AppError) as caught:
+            self.dao.operation_write(self.inventory, 'draft', str(uuid4()), payload)
+        self.assertEqual(caught.exception.code, 'invalid_operation')
+        self.assertEqual(self.scalar("SELECT COUNT(*) FROM dbo.purchase_request WHERE no LIKE 'W7P%'"), 0)
+        self.assertEqual(self.scalar('SELECT COUNT(*) FROM api.operation_request'), 0)
 
     def test_insufficient_funds_has_no_partial_payment(self):
         self.connection.cursor().execute('DELETE dbo.fund_flow')
@@ -268,14 +283,53 @@ class OperationsDatabaseTests(unittest.TestCase):
         self.assertEqual(self.scalar('SELECT COUNT(*) FROM api.operation_request'), 0)
 
     def test_failure_after_inventory_change_rolls_back_all_receipt_writes(self):
+        cursor = self.connection.cursor()
+        before = tuple(cursor.execute(query).fetchval() for query in (
+            'SELECT (SELECT id,stock_total,reserved_qty FROM dbo.goods ORDER BY id FOR JSON PATH)',
+            'SELECT (SELECT * FROM dbo.purchase_request ORDER BY id FOR JSON PATH,INCLUDE_NULL_VALUES)',
+            'SELECT (SELECT * FROM dbo.purchase_request_item ORDER BY id FOR JSON PATH,INCLUDE_NULL_VALUES)',
+            'SELECT (SELECT * FROM dbo.stock_movement ORDER BY id FOR JSON PATH,INCLUDE_NULL_VALUES)',
+            'SELECT (SELECT * FROM dbo.fund_flow ORDER BY id FOR JSON PATH,INCLUDE_NULL_VALUES)',
+            'SELECT (SELECT * FROM api.operation_request ORDER BY employee_phone,request_key FOR JSON PATH,INCLUDE_NULL_VALUES)',
+        ))
         goods, supplier, purchase = self.setup_purchase()
+        second_goods = self.write('goods_save', dict(
+            name='P2测试文创二', category='文创', code='P2-TEST-SECOND', spec='测试规格二'))['id']
+        self.write('quote_save', dict(supplier_id=supplier, goods_id=second_goods, amount='10.00'))
+        self.write('draft', dict(id=purchase, supplier_id=supplier, items=[
+            dict(goods_id=goods, quantity=3, unit_cost='10.00'),
+            dict(goods_id=second_goods, quantity=2, unit_cost='10.00'),
+        ]))
         self.write('submit', dict(id=purchase))
         self.write('approve', dict(id=purchase), self.manager)
         self.monetary('pay', dict(id=purchase))
-        self.connection.cursor().execute("""CREATE TRIGGER dbo.p2_test_fail_stock ON dbo.stock_movement AFTER INSERT AS
-            THROW 52302,N'Injected stock failure',1;""")
-        with self.assertRaises(AppError):
+        cursor.execute(f"""CREATE TRIGGER dbo.p2_test_fail_stock ON dbo.stock_movement AFTER INSERT AS
+            BEGIN
+                IF EXISTS(SELECT 1 FROM inserted WHERE goods_id={second_goods})
+                BEGIN
+                    IF NOT EXISTS(SELECT 1 FROM dbo.stock_movement WHERE request_id={purchase} AND goods_id={goods})
+                        THROW 53299,N'Failure injection occurred before the first receipt line.',1;
+                    THROW 52302,N'Injected failure after the first receipt line.',1;
+                END;
+            END;""")
+        with self.assertRaises(AppError) as caught:
             self.write('receive', dict(id=purchase))
-        self.assertEqual(self.scalar("SELECT COUNT(*) FROM dbo.goods WHERE toy_code='P2-TEST'"), 0)
+        self.assertEqual(caught.exception.code, 'operation_conflict')
+        after = tuple(self.scalar(query) for query in (
+            'SELECT (SELECT id,stock_total,reserved_qty FROM dbo.goods ORDER BY id FOR JSON PATH)',
+            'SELECT (SELECT * FROM dbo.purchase_request ORDER BY id FOR JSON PATH,INCLUDE_NULL_VALUES)',
+            'SELECT (SELECT * FROM dbo.purchase_request_item ORDER BY id FOR JSON PATH,INCLUDE_NULL_VALUES)',
+            'SELECT (SELECT * FROM dbo.stock_movement ORDER BY id FOR JSON PATH,INCLUDE_NULL_VALUES)',
+            'SELECT (SELECT * FROM dbo.fund_flow ORDER BY id FOR JSON PATH,INCLUDE_NULL_VALUES)',
+            'SELECT (SELECT * FROM api.operation_request ORDER BY employee_phone,request_key FOR JSON PATH,INCLUDE_NULL_VALUES)',
+        ))
+        self.assertEqual(after, before)
+        self.assertEqual(self.scalar("SELECT OBJECT_ID('dbo.p2_test_fail_stock','TR')"), None)
+        self.connection.rollback()
+        self.connection.autocommit = True
+        try:
+            self.assertEqual(self.scalar('SELECT @@TRANCOUNT'), 0)
+        finally:
+            self.connection.autocommit = False
         self.assertEqual(self.scalar("SELECT OBJECT_ID('dbo.p2_test_fail_stock','TR')"), None)
         self.assertEqual(self.scalar('SELECT COUNT(*) FROM api.operation_request'), 0)

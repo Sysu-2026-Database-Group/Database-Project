@@ -120,7 +120,8 @@ BEGIN
 END;
 GO
 CREATE OR ALTER PROCEDURE api.usp_sale_quote
-    @employee_phone varchar(11),@session_version int,@items nvarchar(max),@member_phone varchar(11)=NULL,@used_points int=0
+    @employee_phone varchar(11),@session_version int,@items nvarchar(max),@member_phone varchar(11)=NULL,@used_points int=0,
+    @quote_json nvarchar(max)=NULL OUTPUT
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
@@ -132,6 +133,7 @@ BEGIN
         EXEC api.usp_sale_calculate @items,@member_phone,@used_points,@quote OUTPUT;
         SET @quote=JSON_MODIFY(@quote,'$.confirmation_expires_at',CONVERT(varchar(33),DATEADD(minute,10,SYSUTCDATETIME()),126));
         COMMIT;
+        SET @quote_json=@quote;
         SELECT @quote AS quote_json;
     END TRY
     BEGIN CATCH

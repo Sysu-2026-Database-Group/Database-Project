@@ -19,6 +19,7 @@ from app import create_app
 from app.dao import EmployeeDAO
 from app.errors import AppError
 from app.sales import SalesService
+from sql_script_helpers import execute_sql_script
 
 
 class QuoteDAO:
@@ -622,6 +623,18 @@ class SaleDatabaseTests(unittest.TestCase):
         self.assertEqual(self.snapshot(),self.baseline)
         self.sql('DROP TRIGGER dbo.sale_test_fail_fund')
         self.create_sale(self.payload(member='13900000003',points=100))
+
+    def test_order_transaction_sql_example_commits_once(self):
+        before_sales = self.sql("SELECT COUNT(*) FROM dbo.sale WHERE no LIKE 'W7S%'")[0][0]
+        before_requests = self.sql('SELECT COUNT(*) FROM api.sale_request')[0][0]
+        with self.dao.connection('cashier') as connection:
+            execute_sql_script(connection.cursor(), 'order_transaction.sql')
+        self.assertEqual(self.sql("SELECT COUNT(*) FROM dbo.sale WHERE no LIKE 'W7S%'"),[(before_sales+1,)])
+        self.assertEqual(self.sql('SELECT COUNT(*) FROM api.sale_request'),[(before_requests+1,)])
+        sale_id = self.sql("SELECT TOP(1) id FROM dbo.sale WHERE no LIKE 'W7S%' ORDER BY id DESC")[0][0]
+        self.assertEqual(self.sql('''SELECT SUM(m.quantity),SUM(i.quantity)
+            FROM dbo.stock_movement m JOIN dbo.sale_item i ON i.sale_id=m.sale_id AND i.goods_id=m.goods_id
+            WHERE m.sale_id=? AND m.change_type=N'卖出' ''',(sale_id,)),[(-1,1)])
 
     def concurrent_create(self, previews):
         barrier = threading.Barrier(len(previews))

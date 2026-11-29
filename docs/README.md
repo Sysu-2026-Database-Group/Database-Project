@@ -4,6 +4,7 @@
 
 | 想了解什么 | 维护位置 |
 |---|---|
+| 第 12 周递归查询与业务事务 | [任务说明](tasks/task-week-12.md) · [实验报告](reports/report-week-12.md) · [实现与验收记录](../db/results/week-12/README.md) |
 | 第 10 周存储过程与函数 | [任务说明](tasks/task-week-10.md) · [基线与调用链](reviews/review-week-10-baseline.md) · [交付清单与验收](../db/results/week-10/README.md) |
 | 第 7—9 周 Web 的设计、实现与实验结论 | [Web 实验报告](reports/report-web-v1.0.md) |
 | 首次建库、启动、四角色操作及排障 | [全角色手册](design/web-operation-manual.md) · [统一入口参数](design/unified-entry.md) |
@@ -19,7 +20,7 @@
 |---|---|
 | [specs](specs/) | 场景、角色、业务、数据边界、当前数据字典与历史基线 |
 | [design](design/) | ER 映射、设计比较、依赖与规范化、问题清单、新样例规划 |
-| [tasks](tasks/) | 第 1—6 周、第 10 周任务及 Web 开发实施台账 |
+| [tasks](tasks/) | 第 1—6 周、第 10—12 周任务及 Web 开发实施台账 |
 | [reviews](reviews/) | 各周验收，Week6 只保留最新结论 |
 | [reports](reports/) | 阶段报告、证据索引和组内分工 |
 | [AI 使用记录](ai-usage-log.md) | 按实际工作周次记录 AI 协助、人工决定与验证范围 |

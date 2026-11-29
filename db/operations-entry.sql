@@ -25,6 +25,36 @@ IF OBJECT_ID('api.operation_request','U') IS NULL
         PRIMARY KEY(employee_phone,request_key));
 IF OBJECT_ID('api.purchase_number','SO') IS NULL
     EXEC('CREATE SEQUENCE api.purchase_number AS bigint START WITH 1 INCREMENT BY 1 MAXVALUE 99999999999999999 NO CYCLE');
+IF COL_LENGTH(N'dbo.purchase_request',N'received_by') IS NULL
+    ALTER TABLE dbo.purchase_request ADD received_by varchar(11) NULL;
+IF COL_LENGTH(N'dbo.purchase_request',N'received_at') IS NULL
+    ALTER TABLE dbo.purchase_request ADD received_at datetime2 NULL;
+GO
+UPDATE purchase
+SET received_by=receipt.changed_by,received_at=receipt.changed_at
+FROM dbo.purchase_request purchase
+CROSS APPLY (
+    SELECT TOP(1) movement.changed_by,movement.changed_at
+    FROM dbo.stock_movement movement
+    WHERE movement.request_id=purchase.id AND movement.change_type=N'购入'
+    ORDER BY movement.changed_at DESC,movement.id DESC
+) receipt
+WHERE purchase.status=N'已收货' AND purchase.received_at IS NULL;
+IF EXISTS(SELECT 1 FROM dbo.purchase_request WHERE status=N'已收货' AND (received_by IS NULL OR received_at IS NULL))
+    THROW 52300,N'已收货采购单缺少购入流水，无法回填收货人和时间。',1;
+IF NOT EXISTS(SELECT 1 FROM sys.check_constraints WHERE name=N'CK_purchase_request_received_by_phone')
+    ALTER TABLE dbo.purchase_request ADD CONSTRAINT CK_purchase_request_received_by_phone
+        CHECK(received_by IS NULL OR (LEN(received_by)=11 AND received_by COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9]%'));
+IF NOT EXISTS(SELECT 1 FROM sys.check_constraints WHERE name=N'CK_purchase_request_receipt_state')
+    ALTER TABLE dbo.purchase_request ADD CONSTRAINT CK_purchase_request_receipt_state
+        CHECK((status=N'已收货' AND received_by IS NOT NULL AND received_at IS NOT NULL)
+            OR (status<>N'已收货' AND received_by IS NULL AND received_at IS NULL));
+IF NOT EXISTS(SELECT 1 FROM sys.check_constraints WHERE name=N'CK_purchase_request_received_time')
+    ALTER TABLE dbo.purchase_request ADD CONSTRAINT CK_purchase_request_received_time
+        CHECK(received_at IS NULL OR received_at>=approved_at);
+IF NOT EXISTS(SELECT 1 FROM sys.foreign_keys WHERE name=N'FK_purchase_request_received_by')
+    ALTER TABLE dbo.purchase_request ADD CONSTRAINT FK_purchase_request_received_by
+        FOREIGN KEY(received_by) REFERENCES dbo.employee(phone);
 GO
 -- Fixed action/role map shared by read, preview and mutation. No dynamic SQL.
 CREATE OR ALTER PROCEDURE api.usp_operation_actor
@@ -298,7 +328,10 @@ BEGIN
                 END;
                 CLOSE goods_cursor;
                 DEALLOCATE goods_cursor;
-                UPDATE dbo.purchase_request SET status=N'已收货' WHERE id=@id;
+                UPDATE dbo.purchase_request
+                SET status=N'已收货',received_by=@employee_phone,received_at=@now
+                WHERE id=@id AND status=N'已审批';
+                IF @@ROWCOUNT<>1 THROW 52302,N'Purchase receipt state changed; retry the operation.',1;
             END;
         END
         ELSE IF @action='damage'

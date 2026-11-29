@@ -14,7 +14,7 @@ python -m venv .venv
 Copy-Item run.example.json run.local.json   # 至少改 database / login_prefix；server、port 按需
 .\run.ps1 setup                             # 首次建库，只跑一次
 .\run.ps1 doctor                            # 6 项只读诊断
-.\run.ps1 test                              # 119 项；失败/错误/跳过均应为 0
+.\run.ps1 test                              # 完整回归，失败/错误/跳过均应为 0
 .\run.ps1 start -Detach                     # 后台启动；不加 -Detach 则前台常驻，Ctrl+C 停止
 .\run.ps1 verify -Http                      # 应 verify + verify-http 双 PASS
 ```
@@ -24,9 +24,9 @@ Copy-Item run.example.json run.local.json   # 至少改 database / login_prefix�
 - 停止：`.\run.ps1 stop`；排障先看 `.runner/<最新运行>/summary.json` 与同目录 `*.log`。
 - 若 PowerShell 禁止运行脚本，先执行 `Set-ExecutionPolicy -Scope Process Bypass`（只影响当前窗口）。
 
-队友接手请先阅读 **[项目交接单](docs/team-handoff.md)**：包含换电脑运行、账号配置、119项完整验收证据、演示顺序及剩余交付事项。
+队友接手请先阅读 **[项目交接单](docs/team-handoff.md)**：包含换电脑运行、账号配置、完整验收证据、演示顺序及剩余交付事项。
 
-查询当前表结构见[Web v1.0 数据字典](docs/specs/spec-data-dictionary-web-v1.0.md)与 [ER 图](ER/er-diagram-web-v1.0.drawio)。历周提交及验收见[课程成果归档](docs/archive/README.md)。
+查询当前表结构见[Web v1.0 数据字典](docs/specs/spec-data-dictionary-web-v1.0.md)与 [ER 图](ER/er-diagram-web-v1.0.drawio)。第 10—12 周数据库编程任务见[Week12 任务拆解](docs/tasks/task-week-12.md)与[实现验收记录](db/results/week-12/README.md)；历周提交及验收见[课程成果归档](docs/archive/README.md)。
 
 当前应用已提供顾客预订/取消/会员自助、收银销售/取货/会员/退款、库管商品/采购/收货/报损/退货回收及店长经营管理。准备、启动和验收统一使用根目录 [`run.ps1`](run.ps1)：`setup` → `doctor` → `test` → `start -Detach` → `verify -Http`，结束时 `stop`。日常操作见[全角色手册](docs/design/web-operation-manual.md)。
 
