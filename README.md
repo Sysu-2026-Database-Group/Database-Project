@@ -26,7 +26,7 @@ Copy-Item run.example.json run.local.json   # 至少改 database / login_prefix�
 
 队友接手请先阅读 **[项目交接单](docs/team-handoff.md)**：包含换电脑运行、账号配置、完整验收证据、演示顺序及剩余交付事项。
 
-查询当前表结构见[Web v1.0 数据字典](docs/specs/spec-data-dictionary-web-v1.0.md)与 [ER 图](ER/er-diagram-web-v1.0.drawio)。第 10—12 周数据库编程任务见[Week12 任务拆解](docs/tasks/task-week-12.md)与[实现验收记录](db/results/week-12/README.md)；历周提交及验收见[课程成果归档](docs/archive/README.md)。
+当前表结构见 [Web v1.0 数据字典](docs/specs/spec-data-dictionary-web-v1.0.md)与 [ER 图](ER/er-diagram-web-v1.0.drawio)。第 13 周并发控制见 [任务说明](docs/tasks/task-week-13.md)、[实验重放](db/week-13/README.md)和[验收记录](db/results/week-13/README.md)。历周提交及验收见 [课程成果归档](docs/archive/README.md)。
 
 当前应用已提供顾客预订/取消/会员自助、收银销售/取货/会员/退款、库管商品/采购/收货/报损/退货回收及店长经营管理。准备、启动和验收统一使用根目录 [`run.ps1`](run.ps1)：`setup` → `doctor` → `test` → `start -Detach` → `verify -Http`，结束时 `stop`。日常操作见[全角色手册](docs/design/web-operation-manual.md)。
 

@@ -415,6 +415,7 @@ def test_suite(report, *, unit=False, environment=None):
 
 def full_test(report, config):
     from app.local_config import connection_string
+    from scripts.week13_experiments import replay
     source = prepare_source(report, config)
     suffix = report.run_id.replace('T', '').replace('Z', '')
     auth_database = 'ShiguangBookstoreWeek7AuthTests' + suffix
@@ -428,6 +429,8 @@ def full_test(report, config):
     sql_script(report, config, 'week11-moving-average-cases', 'tests/week-11-moving-average.sql', auth_database)
     sql_script(report, config, 'week11-trigger-cases', 'tests/week-11-trigger.sql', auth_database)
     sql_script(report, config, 'week12-recursive-query', 'recursive_query.sql', auth_database)
+    report.action('week13-dual-session', lambda: replay(
+        connection_string(config['server'], auth_database, config['driver'])))
     env = clean_test_environment()
     env.update(BOOKSTORE_TEST_ADMIN_CONNECTION=connection_string(config['server'], auth_database, config['driver']),
                BOOKSTORE_SALE_TEST_ADMIN_CONNECTION=connection_string(config['server'], sale_database, config['driver']),

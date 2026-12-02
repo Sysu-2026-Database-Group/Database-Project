@@ -1,0 +1,7 @@
+Week 13 real goods=3: A=193 LCK_M_S, B=179 LCK_M_U, KEY: 85:72057594047627264 (a903f5656cf9); locks=[(179, 'PAGE', 'IU', 'GRANT', 'goods', '1:488'), (179, 'KEY', 'U', 'WAIT', 'goods', '(a903f5656cf9)'), (193, 'PAGE', 'IX', 'GRANT', 'goods', '1:488'), (193, 'KEY', 'U', 'GRANT', 'goods', '(cd59dedaa3da)'), (193, 'KEY', 'X', 'GRANT', 'goods', '(a903f5656cf9)')]
+Week 13 real sale commit: ordered goods 3,4, receipt committed once, P=13, Q=12
+Week 13 real goods=3: A=193 LCK_M_S, B=189 LCK_M_U, KEY: 85:72057594047627264 (a903f5656cf9); locks=[(189, 'PAGE', 'IU', 'GRANT', 'goods', '1:488'), (189, 'KEY', 'U', 'WAIT', 'goods', '(a903f5656cf9)'), (193, 'PAGE', 'IX', 'GRANT', 'goods', '1:488'), (193, 'KEY', 'U', 'GRANT', 'goods', '(cd59dedaa3da)'), (193, 'KEY', 'X', 'GRANT', 'goods', '(a903f5656cf9)')]
+Week 13 real sale rollback: ordered goods 3,4, receipt committed once, P=15, Q=13
+Week 13 sale race: two requests of 6, one order/one stock movement, one insufficient_stock, P=4
+Ran 138 tests in 35.001s
+OK

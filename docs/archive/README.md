@@ -25,6 +25,7 @@
 | 第6周：六项迁移、旧表保留、重复/冲突检查、备份与失败恢复；旧场景回归及前后差异 | [migration.sql](../../db/migration.sql)、[regression.sql](../../db/regression.sql)、[归档入口](../../db/accept-week-6.ps1)、[最新独立审核](../reviews/review-week-6.md)、[原始输出](../../db/results/week-6/acceptance/) | 正式入口和所用测试全部保留；**第六周两脚本为归档入口（仅 PS7 + 默认实例）**，跨机复现改用根目录 `run.ps1`；报告已合并为[第六周报告](../reports/report-week-6.md) |
 | 第二阶段 v1.0（第 5—9 周） | [课程原件](../../homework/第7-9周任务讲解.docx)、[实验报告](../reports/report-web-v1.0.md)、[全角色手册](../design/web-operation-manual.md)、[复验证据](../../db/results/week-7/stage-report-20261107/README.md)、[AI 记录](../ai-usage-log.md)、[分工表](../reports/team-division-v1.0.md) | 四角色流程已实现，完整 119 项与本轮 Edge 16 节点通过。组内个人签收 2/3，部分分工、逐页人工记录及另机原始输出待补 |
 | 第10周：存储过程、函数、调用与验证 | [任务说明](../tasks/task-week-10.md)、[基线与调用链](../reviews/review-week-10-baseline.md)、[交付清单与验收](../../db/results/week-10/README.md) | 保留脚本、调用约定、SQL 输出和回归证据 |
+| 第 13 周并发控制 | [课程原文](../../homework/第十三周任务讲解.md)、[任务说明](../tasks/task-week-13.md)、[实验脚本与重放](../../db/week-13/README.md)、[验收证据](../../db/results/week-13/README.md)、[AI 协作记录](../ai-usage-log.md#第-13-周-并发控制2026-12-02) | 本机技术验收通过。第三阶段 v2.0 汇总由其他组员负责。 |
 
 ## 整理范围
 

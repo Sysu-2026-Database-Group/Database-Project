@@ -10,6 +10,7 @@ import threading
 import unittest
 from decimal import Decimal
 from concurrent.futures import ThreadPoolExecutor
+from time import monotonic, sleep
 from uuid import uuid4
 
 import pyodbc
@@ -662,6 +663,126 @@ class SaleDatabaseTests(unittest.TestCase):
         self.assertEqual(sum(result[0]=='ok' for result in results),1)
         self.assertIn(('error','insufficient_stock'),results)
         self.assertEqual(self.sql('SELECT stock_total FROM dbo.goods WHERE id=3'),[(0,)])
+
+    def test_week13_two_orders_compete_for_ten_units(self):
+        self.sql('UPDATE dbo.goods SET stock_total=10 WHERE id=3')
+        payloads = [self.payload(quantity=6) for _ in range(2)]
+        previews = [self.service.preview(self.actor, payload) for payload in payloads]
+        results = self.concurrent_create(previews)
+        winners = [payload['request_key'] for payload, result in zip(payloads, results)
+                   if result[0] == 'ok']
+        self.assertEqual(len(winners), 1)
+        self.assertIn(('error', 'insufficient_stock'), results)
+        self.assertEqual(self.sql('SELECT stock_total FROM dbo.goods WHERE id=3'), [(4,)])
+        self.assertEqual(self.sql("""SELECT i.goods_id, i.quantity, m.quantity, m.stock_before, m.stock_after
+            FROM dbo.sale s JOIN dbo.sale_item i ON i.sale_id=s.id
+            JOIN dbo.stock_movement m ON m.sale_id=s.id AND m.goods_id=i.goods_id WHERE s.no LIKE 'W7S%'"""),
+            [(3, 6, -6, 10, 4)])
+        self.assertEqual(self.sql('SELECT LOWER(CONVERT(varchar(36),request_key)) FROM api.sale_request'), [(winners[0],)])
+        print('Week 13 sale race: two requests of 6, one order/one stock movement, one insufficient_stock, P=4', flush=True)
+
+    def week13_waiter(self, blocker):
+        deadline = monotonic() + 5
+        while monotonic() < deadline:
+            rows = self.sql("""SELECT session_id,wait_type,wait_resource FROM sys.dm_exec_requests
+                WHERE database_id=DB_ID() AND blocking_session_id=? AND wait_type LIKE 'LCK[_]M[_]%'""", (blocker,))
+            if rows:
+                self.assertEqual(len(rows), 1)
+                return rows[0]
+            sleep(0.02)
+        self.fail(f'No Week 13 lock wait observed for blocker {blocker}.')
+
+    def week13_real_write_wait(self, rollback):
+        from app.operations import OperationsService
+
+        operations = OperationsService(self.dao, 'week13-test-secret' * 3)
+        inventory = dict(phone='13800000002', role='库管', session_version=1)
+        manager = dict(phone='13800000001', role='店长', session_version=1)
+        supplier, goods, second_goods = 2, 3, 4
+        costs = dict(self.sql('SELECT goods_id,quote_amount FROM dbo.supplier_quote WHERE supplier_id=?', (supplier,)))
+        self.sql('UPDATE dbo.goods SET stock_total=CASE id WHEN 3 THEN 10 ELSE 8 END WHERE id IN (3,4)')
+
+        def write(actor, action, value, key=None):
+            return operations.write(actor, action, dict(request_key=key or str(uuid4()), payload=value))
+
+        purchase = write(inventory, 'draft', dict(supplier_id=supplier, items=[
+            dict(goods_id=identifier, quantity=5, unit_cost=str(costs[identifier]))
+            for identifier in (second_goods, goods)
+        ]))['id']
+        write(inventory, 'submit', dict(id=purchase))
+        write(manager, 'approve', dict(id=purchase))
+        payment = operations.preview(manager, 'pay', dict(request_key=str(uuid4()), payload=dict(id=purchase)))
+        operations.confirm(manager, payment['quote_token'])
+        sale = self.service.preview(self.actor, dict(self.payload(), items=[
+            dict(goods_id=second_goods, quantity=1), dict(goods_id=goods, quantity=2),
+        ]))
+        receipt_key = str(uuid4())
+
+        # Hold the real sale open after its stock and movement writes in the test database.
+        rollback_sql = "THROW 52302,N'Week 13 requested rollback.',1;" if rollback else ''
+        self.sql(f"""CREATE TRIGGER dbo.week13_sale_gate ON dbo.stock_movement AFTER INSERT AS
+            BEGIN
+                IF NOT EXISTS(SELECT 1 FROM inserted WHERE sale_id IS NOT NULL) RETURN;
+                DECLARE @result int;
+                EXEC @result=sys.sp_getapplock @Resource=N'week13-sale-gate', @LockMode='Shared',
+                    @LockOwner='Transaction', @LockTimeout=12000;
+                IF @result<0 THROW 53302,N'Week 13 sale gate timed out.',1;
+                {rollback_sql}
+            END;""")
+        try:
+            monitor = self.sql('SELECT @@SPID')[0][0]
+            self.assertEqual(self.sql("""DECLARE @result int;
+                EXEC @result=sys.sp_getapplock @Resource=N'week13-sale-gate', @LockMode='Exclusive',
+                    @LockOwner='Session', @LockTimeout=0;
+                SELECT @result;"""), [(0,)])
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                sale_future = pool.submit(self.service.create, self.actor, sale['quote_token'])
+                try:
+                    session_a, gate_wait, _ = self.week13_waiter(monitor)
+                    receipt_future = pool.submit(write, inventory, 'receive', dict(id=purchase), receipt_key)
+                    session_b, write_wait, resource = self.week13_waiter(session_a)
+                    self.assertNotEqual(session_a, session_b)
+                    locks = self.sql("""SELECT l.request_session_id,l.resource_type,l.request_mode,l.request_status,
+                            OBJECT_NAME(p.object_id),RTRIM(l.resource_description)
+                        FROM sys.dm_tran_locks l JOIN sys.partitions p ON p.hobt_id=l.resource_associated_entity_id
+                        WHERE l.resource_database_id=DB_ID() AND l.request_session_id IN (?,?)
+                          AND p.object_id=OBJECT_ID('dbo.goods') ORDER BY l.request_session_id,l.request_status""",
+                        (session_a, session_b))
+                    self.assertTrue(any(row[0]==session_b and row[3]=='WAIT' for row in locks), locks)
+                    print(f'Week 13 real goods={goods}: A={session_a} {gate_wait}, B={session_b} {write_wait}, {resource}; locks={locks}', flush=True)
+                finally:
+                    self.sql("EXEC sys.sp_releaseapplock @Resource=N'week13-sale-gate', @LockOwner='Session';")
+                if rollback:
+                    with self.assertRaises(AppError) as failure:
+                        sale_future.result(timeout=20)
+                    self.assertEqual(failure.exception.code, 'operation_conflict')
+                else:
+                    sale_future.result(timeout=20)
+                receipt = receipt_future.result(timeout=20)
+        finally:
+            self.sql('DROP TRIGGER dbo.week13_sale_gate')
+
+        expected = 15 if rollback else 13
+        second_expected = 13 if rollback else 12
+        self.assertEqual(write(inventory, 'receive', dict(id=purchase), receipt_key), receipt)
+        self.assertEqual(self.sql('SELECT stock_total FROM dbo.goods WHERE id IN (?,?) ORDER BY id', (goods, second_goods)),
+                         [(expected,), (second_expected,)])
+        self.assertEqual(self.sql('SELECT status FROM dbo.purchase_request WHERE id=?', (purchase,)), [('已收货',)])
+        self.assertEqual(self.sql('SELECT goods_id,quantity,stock_after FROM dbo.stock_movement WHERE request_id=? ORDER BY id', (purchase,)),
+                         [(goods, 5, expected), (second_goods, 5, second_expected)])
+        self.assertEqual(self.sql("""SELECT m.goods_id,m.quantity FROM dbo.stock_movement m
+            JOIN dbo.sale s ON s.id=m.sale_id WHERE s.no LIKE 'W7S%' ORDER BY m.id"""),
+                         [] if rollback else [(goods, -2), (second_goods, -1)])
+        self.assertEqual(self.sql('SELECT COUNT(*) FROM api.sale_request'), [(0 if rollback else 1,)])
+        self.assertEqual(self.sql("SELECT COUNT(*) FROM dbo.sale WHERE no LIKE 'W7S%'"), [(0 if rollback else 1,)])
+        print(f'Week 13 real sale {"rollback" if rollback else "commit"}: ordered goods {goods},{second_goods}, '
+              f'receipt committed once, P={expected}, Q={second_expected}', flush=True)
+
+    def test_week13_real_write_wait_sale_commits(self):
+        self.week13_real_write_wait(rollback=False)
+
+    def test_week13_real_write_wait_sale_rolls_back(self):
+        self.week13_real_write_wait(rollback=True)
 
     def test_concurrent_member_points_cannot_be_spent_twice(self):
         self.sql("UPDATE dbo.member SET points_balance=100 WHERE phone='13900000003'")

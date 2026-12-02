@@ -8,6 +8,8 @@
 
 第 10—12 周数据库对象与事务增量见[第 10 周](results/week-10/README.md)、[第 11 周](results/week-11/README.md)和[第 12 周](results/week-12/README.md)。Week12 的自动复验由仓库根目录 `.\run.ps1 test` 在新建隔离副本中执行；递归查询仅使用临时分类树，销售/补货演示脚本会写入测试副本，不得在经营库运行。
 
+第 13 周锁等待、隔离级别、死锁及业务回归见 [双会话实验重放](week-13/README.md)和[验收记录](results/week-13/README.md)。完整测试入口在隔离副本运行双会话实验和真实业务回归。RCSI 开启轮按 [独立重放步骤](week-13/README.md#单独重放-rcsi-开启轮)运行。
+
 第七周新增入口基础见 [`entry-foundation.sql`](entry-foundation.sql)、[应用使用说明](../app/README.md)及[入口与权限方案](../docs/design/entry-permissions.md)。它仅向新的 Week7 副本部署，不替换本页第4/6周的基线及固定截面验收。
 
 门店销售在入口基础之后部署 [`sale-entry.sql`](sale-entry.sql)，提供结算预览、事务销售、请求幂等及本人凭证查询；执行结果见[销售验收记录](results/week-7/sale-entry-20261023/README.md)。
