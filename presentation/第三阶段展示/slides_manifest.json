@@ -165,31 +165,44 @@
   },
   {
     "n": 14,
-    "title": "附录 B：触发器多行操作的实际输出",
+    "title": "附录 B：排名查询的页面证据",
     "seconds": 0,
-    "notes": "下方为仓库原始日志摘录。多行用例一次插入同一商品两条连续购入流水，10到11与11到12，当前库存为12。按商品选取本批最后一条流水进行末值校验，而不是把每行after都与12比较。single update表示先减少goods库存再插入流水，不是UPDATE触发器。",
+    "notes": "三张截图来自第11周演示副本，区间同为2026-09-01至2026-09-30。左图按净收入，中图按净订单数，右图是游客看到的净销量视图。中图第三名有四个并列，因为RANK保留并列并跳号到第七。游客只返回净销量，请求收入或订单数会自动回退，不会报越权错误。",
     "sources": [
-      "db/results/week-11/sql-results/50-week11-trigger-cases.log",
-      "db/tests/week-11-trigger.sql",
-      "db/trigger.sql"
+      "db/results/week-11/screenshots/03-ranking-manager-revenue.png",
+      "db/results/week-11/screenshots/04-ranking-manager-orders.png",
+      "db/results/week-11/screenshots/01-ranking-guest-quantity.png",
+      "db/results/week-11/README.md"
     ],
     "appendix": true
   },
   {
     "n": 15,
-    "title": "附录 C：窗口查询的实际页面证据",
+    "title": "附录 C：累计查询的页面证据",
     "seconds": 0,
-    "notes": "截图来自第11周演示副本，左侧为净收入排名，右侧为指定2026-09-27的移动平均。截图与原始SQL、页面测试均在week-11归档。今天重放应使用固定历史日期，避免默认最近30天出现空数据。",
+    "notes": "同一区间两种模式。按日期从小到大逐日累加，只展示有销售的日期，不补零，最终15件、633.30元。按商品先按净收入降序，再沿该顺序累加，最后一行同样是633.30元。两条路径总额一致，说明累计没有因为明细行数而重复计数。",
     "sources": [
-      "db/results/week-11/screenshots/03-ranking-manager-revenue.png",
-      "db/results/week-11/screenshots/07-moving-average.png",
+      "db/results/week-11/screenshots/05-cumulative-date.png",
+      "db/results/week-11/screenshots/06-cumulative-product.png",
       "db/results/week-11/README.md"
     ],
     "appendix": true
   },
   {
     "n": 16,
-    "title": "附录 D：真实业务入口的并发回归证据",
+    "title": "附录 D：移动平均的页面证据",
+    "seconds": 0,
+    "notes": "左图指定2026-09-27，窗口为09-25至09-27，窗口内当日无销售按0计入，三日平均净销量1.33、净收入50.13元。右图指定2026-11-20，窗口内完全没有销售，页面给出提示并返回三行0，说明补零发生在日期序列上，不是跳过空日期。",
+    "sources": [
+      "db/results/week-11/screenshots/07-moving-average.png",
+      "db/results/week-11/screenshots/08-moving-average-empty.png",
+      "db/results/week-11/README.md"
+    ],
+    "appendix": true
+  },
+  {
+    "n": 17,
+    "title": "附录 E：真实业务入口的并发回归证据",
     "seconds": 0,
     "notes": "原始日志区分简化实验表和真实goods入口。真实业务输入Q、P，实际按P、Q处理。提交轮最终13、12；销售回滚、收货提交轮最终15、13。收货同键重放只入库一次。争用用例两单各买6件，10件库存只完成一单，最终4件。锁记录中B等待goods键的U锁，A持有对应X锁。",
     "sources": [
@@ -199,8 +212,8 @@
     "appendix": true
   },
   {
-    "n": 17,
-    "title": "附录 E：评分要求与材料位置逐项对应",
+    "n": 18,
+    "title": "附录 F：评分要求与材料位置逐项对应",
     "seconds": 0,
     "notes": "主讲展示代表性流程，附录和指南补齐全部要求。评分重心是设计依据、实现逻辑、验证过程。6分钟不逐条运行所有脚本；如需详细参数、正反例或清理方法，按指南证据索引定位。",
     "sources": [

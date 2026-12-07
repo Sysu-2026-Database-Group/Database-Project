@@ -30,7 +30,7 @@ Copy-Item run.example.json run.local.json   # 至少改 database / login_prefix�
 
 当前应用已提供顾客预订/取消/会员自助、收银销售/取货/会员/退款、库管商品/采购/收货/报损/退货回收及店长经营管理。准备、启动和验收统一使用根目录 [`run.ps1`](run.ps1)：`setup` → `doctor` → `test` → `start -Detach` → `verify -Http`，结束时 `stop`。日常操作见[全角色手册](docs/design/web-operation-manual.md)。
 
-第 7—9 周 Web 的设计、实现、测试与截图见[Web 实验报告](docs/reports/report-web-v1.0.md)，正文截图在 `docs/reports/assets/web-v1.0/`，运行证据在[本轮复验记录](db/results/week-7/stage-report-20261107/README.md)；第 5—6 周设计与迁移见[第六周报告](docs/reports/report-week-6.md)与[设计说明](docs/design/design-notes-v1.0.md)。跨机复现已有用户确认，执行信息和原始输出待补。个人签收见[分工表](docs/reports/team-division-v1.0.md)。
+第 7—9 周 Web 的设计、实现、测试与截图见[Web 实验报告](docs/reports/report-web-v1.0.md)，正文截图在 `docs/reports/assets/web-v1.0/`，运行证据在[本轮复验记录](db/results/week-7/stage-report-20261107/README.md)；第 5—6 周设计与迁移见[第六周报告](docs/reports/report-week-6.md)与[设计说明](docs/design/design-notes-v1.0.md)。跨机复现已有用户确认，执行信息和原始输出待补。第二阶段的个人签收见[分工表 v1.0](docs/reports/team-division-v1.0.md)，第三阶段（第 10—13 周）的分工与签收见[分工表 v2.0](docs/reports/team-division-v2.0.md)。
 
 项目目标不是做出一个网站，而是把「钱、书、人」在时间轴上的流动，
 落成 SQL Server 上一套**可审查、可对账、可回滚**的表、约束与事务。
@@ -60,7 +60,7 @@ Database-Project/
 ├─ homework/       课程官方材料 —— 每周底线任务
 ├─ app/            Web 应用：顾客/收银/库管/店长全流程与受限过程调用
 ├─ tests/          应用、真实 SQL Server 权限、销售事务及并发测试
-└─ db/             Week 3–4 基线及 Week 6 迁移、回归、复现与执行记录
+└─ db/             Week 3–4 基线、Week 6 迁移、Week 10–13 对象与并发实验、复现与执行记录
 ```
 
 目录职责、命名规范与协作约定见
@@ -144,7 +144,7 @@ Database-Project/
 | `docs/specs/spec-businesses.md` | 业务清单与**业务流程**（15 条动作链）+ R 系列规定 | ✅ 已敲定 |
 | `docs/specs/spec-data-boundary.md` | 数据边界清单：什么进库 / 什么不进库（逐条给理由） | ✅ 已敲定 |
 | `docs/specs/spec-data-dictionary.md` | 数据字典：19 张基表的字段、域、码与样例元组；Web 增量实体见 `docs/design/web-model-extension.md` | 设计口径 |
-| `docs/tasks/task-week-N.md` | 第 N 周任务说明：官方原文、本组任务说明与验收标准 | 第 1—6 周、[第 10 周](docs/tasks/task-week-10.md) |
+| `docs/tasks/task-week-N.md` | 第 N 周任务说明：官方原文、本组任务说明与验收标准 | 第 1—6 周、[第 10 周](docs/tasks/task-week-10.md)、[第 11 周](docs/tasks/task-week-11.md)、[第 12 周](docs/tasks/task-week-12.md)、[第 13 周](docs/tasks/task-week-13.md) |
 | [第 10 周交付与验收](db/results/week-10/README.md) | 存储过程、函数、调用试验及审核复验 | 隔离副本技术验证通过 |
 | `docs/tasks/task-v0.1.md` | 第一阶段作业（可运行的数据库原型 v0.1）任务说明与验收标准 | 当前口径 |
 | `docs/reports/report-v0.1.md` | v0.1 阶段总结：场景、边界、表设计、约束权限、过程与问题修正 | ✅ 已整理 |
@@ -155,10 +155,12 @@ Database-Project/
 | `docs/design/design-notes-v1.0.md` | **ER 设计说明与验证记录**：设计思路 · 三组对照 · 实例验证 | ✅ Week 5 定稿（2026-10-11） |
 | `docs/design/issues-v0.1.md` | **v0.1 问题清单**：现象 / 业务证据 / 影响 / 方向 + 三种结论 | ✅ Week 5 定稿（2026-10-11） |
 | [`ER/er-diagram-v1.0.drawio`](ER/er-diagram-v1.0.drawio) · [`ER/er-diagram-v1.0.png`](ER/er-diagram-v1.0.png) | **ER 图**：可编辑源文件 + 清晰导出图（审查记录 `ER/review-v1.0.md`） | ✅ Week 5 定稿（2026-10-11） |
-| [AI 使用记录](docs/ai-usage-log.md) | 按周记录 AI 协助、人工决定及验证 | 已更新至第 10 周 |
+| [AI 使用记录](docs/ai-usage-log.md) | 按周记录 AI 协助、人工决定及验证 | 已更新至第 13 周 |
 | [`docs/design/design-normalization-v1.0.md`](docs/design/design-normalization-v1.0.md) | 19 表依赖与范式、四表冗余取舍、迁移设计 | 2026-10-21 Agent 复核修订 |
 | [`docs/reviews/review-week-6.md`](docs/reviews/review-week-6.md) | Week 6 逐项验收与原始证据入口 | 允许AI自检；本轮45步与规则补测通过，ER人工验收已于2026-10-22由梁宇聪确认通过 |
 | [`docs/reports/report-week-6.md`](docs/reports/report-week-6.md) | 第六周报告素材：思路、过程、结论与限制 | 已同步本轮验收 |
+| [`docs/reports/report-v2.0.md`](docs/reports/report-v2.0.md) | **第三阶段实验报告**：复现说明（对象职责、脚本顺序、测试数据、两项事务、双会话步骤）、设计思路、对象与查询、并发实验、总结 | 技术验收完成（138 项通过） |
+| [`docs/reports/team-division-v2.0.md`](docs/reports/team-division-v2.0.md) | 第三阶段组内分工与签收：按周负责、其余人 review | 待签收 0/3 |
 | `docs/project-conventions.md` | 项目规范：物料结构、目录职责、命名与协作约定 | ✅ |
 | `db/README.md` 及脚本 | Week 3–4 基线与 Week 6 迁移、回归和验收说明（结果与记录见 `db/results/`） | ✅ 已由非作者组员在本机独立复现（2026-10-05，记录见 `db/results/week-4/week-4.md`） |
 

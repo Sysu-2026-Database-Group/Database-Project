@@ -26,6 +26,7 @@
 | 第二阶段 v1.0（第 5—9 周） | [课程原件](../../homework/第7-9周任务讲解.docx)、[实验报告](../reports/report-web-v1.0.md)、[全角色手册](../design/web-operation-manual.md)、[复验证据](../../db/results/week-7/stage-report-20261107/README.md)、[AI 记录](../ai-usage-log.md)、[分工表](../reports/team-division-v1.0.md) | 四角色流程已实现，完整 119 项与本轮 Edge 16 节点通过。组内个人签收 2/3，部分分工、逐页人工记录及另机原始输出待补 |
 | 第10周：存储过程、函数、调用与验证 | [任务说明](../tasks/task-week-10.md)、[基线与调用链](../reviews/review-week-10-baseline.md)、[交付清单与验收](../../db/results/week-10/README.md) | 保留脚本、调用约定、SQL 输出和回归证据 |
 | 第 13 周并发控制 | [课程原文](../../homework/第十三周任务讲解.md)、[任务说明](../tasks/task-week-13.md)、[实验脚本与重放](../../db/week-13/README.md)、[验收证据](../../db/results/week-13/README.md)、[AI 协作记录](../ai-usage-log.md#第-13-周-并发控制2026-12-02) | 本机技术验收通过。第三阶段 v2.0 汇总由其他组员负责。 |
+| 第三阶段 v2.0（第 10—13 周） | [第 10 周任务说明](../tasks/task-week-10.md)～[第 13 周](../tasks/task-week-13.md)、[第 10 周交付](../../db/results/week-10/README.md)、[第 11 周验收](../../db/results/week-11/README.md)、[第 12 周验收](../../db/results/week-12/README.md)、[第 13 周验收](../../db/results/week-13/README.md)、[阶段报告 v2.0](../reports/report-v2.0.md)、[分工表 v2.0](../reports/team-division-v2.0.md)、[AI 记录](../ai-usage-log.md) | 存储过程与函数、库存审计触发器、三类窗口查询、递归查询、两项业务事务与并发实验均已完成；123／133／135／138 项本机验收通过；组内签收 0/3 |
 
 ## 整理范围
 

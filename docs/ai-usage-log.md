@@ -383,6 +383,27 @@ AI实现P0当前应用安装入口及对象/授权检查、隔离库规则及缺
 
 本周技术实现、审核和复验由 Codex 执行。用户确认的是业务范围与岗位规则。记录中尚无用户手工浏览器验收、跨机复验或本周个人签收，现有运行库尚未升级。本次仅调整 AI 使用记录结构，测试结果引用已归档的实际运行记录。 [测试与验收记录](../db/results/week-10/README.md)
 
+## 第 11 周 触发器与窗口函数（2026-11-22）
+
+### 1 AI 协助范围与人工核对
+
+- 本周由黄智亮负责交付。Codex 对照课程原文和本组任务说明，把库存审计写成 `dbo.tr_stock_movement_guard`（`AFTER INSERT ON dbo.stock_movement`），检查行内边界、`quantity` 与前后数量之差、每个商品本次最后一条流水的 `stock_after` 与 `goods.stock_total` 一致，并用 `inserted` 集合加 `ROW_NUMBER()` 处理多行。触发器定位为重复校验，库存写入仍由 `api.usp_adjust_stock` 在同一事务内完成。 [任务说明](tasks/task-week-11.md) · [实验报告](reports/report-week-11.md)
+- 课程原文要求「库存审计和订单完成规则触发器」。黄智亮与助教确认本项目没有「已完成」订单状态，也不存在完成事件作为挂点，因此不新增状态或完成事件表，订单完成以销售事务提交为语义，条件检查改在 `api.usp_sale_calculate` / `api.usp_sale_commit` 内完成，重复提交由请求键和 `UX_sale_reservation_id` 拦截。 [不采用触发器的确认](reports/report-week-11.md)
+- Codex 另行实现排名（净销量、净收入、净订单数）、累计（按日期、按商品）和移动平均（3 日窗口补 0）三类窗口查询，落在 `db/window_query.sql` 并接入报表页；访问按角色控制，游客只取净销量，非店长的收入/订单数请求回退为净销量，累计与移动平均对非店长返回 403。 [窗口查询](reports/report-week-11.md)
+
+### 2 本周实际验证结果
+
+- 在本机 SQL Server、ODBC Driver 17 和运行器创建的独立测试副本执行 `.\run.ps1 test -ConfigFile run.stockcheck2.json`，**133 项通过，失败、错误、跳过均为 0**，Week 6 历史产物审计 PASS。 [验收记录](../db/results/week-11/README.md)
+- 触发器负向验证：直接写入 `stock_after` 与 `goods.stock_total` 不一致的流水被拒为 `52403`，行内差值或边界不合法由 `52401` / `547` 拒绝；单条插入、单条修改和多条插入均正常写入并留流水。 [触发器用例](../db/results/week-11/sql-results/50-week11-trigger-cases.log)
+- 窗口查询实测：净收入第 1 为 SQL Server 实战（净销量 4、255.39），净销量第 2 名并列（百年孤独、拾光钥匙扣），累计净销量 15、净收入 633.30，移动平均 2026-09-27 为 1.33 件 / 50.13 元、无销售窗口显示 0。 [结果总表](../db/results/week-11/README.md)
+- 页面用 Playwright（Chrome，1440×900）取 10 张截图，覆盖库存流水、销售单状态、三种排名、两种累计、移动平均正常与空窗口、游客累计 403，状态码均符合预期。 [截图索引](../db/results/week-11/README.md)
+
+### 3 当前边界与证据限制
+
+- 触发器只覆盖 `stock_movement` 的插入路径，直接 `UPDATE goods` 不触发它；应用角色无 `dbo` 表写权限，但 `dbo` / sysadmin 仍可绕过。库存一致性的主保障是 `usp_adjust_stock` 的事务与唯一入口，触发器仅作重复校验。 [边界说明](reports/report-week-11.md)
+- 截图取自演示副本，完整测试在独立副本执行，未在经营库运行。
+- 本周没有留下用户逐条指令的独立归档，本条只记录任务范围内的裁定结果；用户手工浏览器签收、跨机复验和个人签收均无记录。
+
 ## 第 12 周 递归查询与业务事务（2026-11-29）
 
 ### 1 AI 协助范围与人工核对

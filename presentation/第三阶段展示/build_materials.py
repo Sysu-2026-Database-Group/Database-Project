@@ -195,39 +195,51 @@ table(s,.65,1.9,12,['对象（完整名）','核心参数 / 输出'],[
 ],widths=[.44,.56],size=17,rh=.69)
 banner(s,'补货建议 ≠ 已采购 / 已入库；实际入库经 receive 业务事务完成')
 
-s=new('附录 B：触发器多行操作的实际输出','答辩备查  /  原始日志摘录',0,
-      '下方为仓库原始日志摘录。多行用例一次插入同一商品两条连续购入流水，10到11与11到12，当前库存为12。按商品选取本批最后一条流水进行末值校验，而不是把每行after都与12比较。single update表示先减少goods库存再插入流水，不是UPDATE触发器。',
-      ['db/results/week-11/sql-results/50-week11-trigger-cases.log','db/tests/week-11-trigger.sql','db/trigger.sql'],True)
-rect(s,.65,1.9,7.2,3.65,NAVY)
-txt(s,.95,2.2,6.6,2.9,'W11-T01 single insert PASS\nW11-T02 single update PASS\nW11-T03 multiple insert PASS\nW11-T04 trigger rejection PASS: 52403',20,WHITE,font='Consolas')
-card(s,8.1,1.9,4.55,3.65,'多行正例的含义','同一商品一次写两行\n10 → 11；11 → 12\n当前物理库存 = 12\n只校验本批末行 after',size=21)
-banner(s,'single update 指“改 goods 库存后插入流水”；该触发器监听的是 INSERT')
+s=new('附录 B：排名查询的页面证据','答辩备查  /  固定样例日期',0,
+      '三张截图来自第11周演示副本，区间同为2026-09-01至2026-09-30。左图按净收入，中图按净订单数，右图是游客看到的净销量视图。中图第三名有四个并列，因为RANK保留并列并跳号到第七。游客只返回净销量，请求收入或订单数会自动回退，不会报越权错误。',
+      ['db/results/week-11/screenshots/03-ranking-manager-revenue.png','db/results/week-11/screenshots/04-ranking-manager-orders.png','db/results/week-11/screenshots/01-ranking-guest-quantity.png','db/results/week-11/README.md'],True)
+txt(s,.65,1.62,3.8,.35,'净收入 · 店长',17,TEAL,True)
+txt(s,4.75,1.62,3.8,.35,'净订单数 · 店长',17,TEAL,True)
+txt(s,8.85,1.62,3.8,.35,'净销量 · 游客',17,TEAL,True)
+picture(s,ROOT/'db/results/week-11/screenshots/03-ranking-manager-revenue.png',.65,2.0,3.8,3.4,(296,118,1392,1095))
+picture(s,ROOT/'db/results/week-11/screenshots/04-ranking-manager-orders.png',4.75,2.0,3.8,3.4,(296,118,1392,1095))
+picture(s,ROOT/'db/results/week-11/screenshots/01-ranking-guest-quantity.png',8.85,2.0,3.8,3.4,(296,118,1392,1095))
+banner(s,'区间 2026-09-01—09-30；游客只返回净销量，非店长请求收入 / 订单数自动回退，不报错')
 
-s=new('附录 C：窗口查询的实际页面证据','答辩备查  /  固定样例日期',0,
-      '截图来自第11周演示副本，左侧为净收入排名，右侧为指定2026-09-27的移动平均。截图与原始SQL、页面测试均在week-11归档。今天重放应使用固定历史日期，避免默认最近30天出现空数据。',
-      ['db/results/week-11/screenshots/03-ranking-manager-revenue.png','db/results/week-11/screenshots/07-moving-average.png','db/results/week-11/README.md'],True)
-txt(s,.65,1.85,5.85,.4,'净收入排名 · 2026 年 9 月',19,TEAL,True)
-txt(s,6.75,1.85,5.9,.4,'3 日移动平均 · 指定 2026-09-27',19,TEAL,True)
-picture(s,ROOT/'db/results/week-11/screenshots/03-ranking-manager-revenue.png',.65,2.35,5.85,3.45,(295,480,1395,1038))
-picture(s,ROOT/'db/results/week-11/screenshots/07-moving-average.png',6.75,2.35,5.9,3.45,(295,410,1395,968))
-banner(s,'排名日期 2026-09-01—09-30；移动平均指定 2026-09-27（不是当前日期）')
+s=new('附录 C：累计查询的页面证据','答辩备查  /  固定样例日期',0,
+      '同一区间两种模式。按日期从小到大逐日累加，只展示有销售的日期，不补零，最终15件、633.30元。按商品先按净收入降序，再沿该顺序累加，最后一行同样是633.30元。两条路径总额一致，说明累计没有因为明细行数而重复计数。',
+      ['db/results/week-11/screenshots/05-cumulative-date.png','db/results/week-11/screenshots/06-cumulative-product.png','db/results/week-11/README.md'],True)
+txt(s,.65,1.85,5.85,.4,'按日期累计 · 2026 年 9 月',19,TEAL,True)
+txt(s,6.75,1.85,5.85,.4,'按商品累计 · 净收入降序',19,TEAL,True)
+picture(s,ROOT/'db/results/week-11/screenshots/05-cumulative-date.png',.65,2.35,5.85,3.45,(295,483,1395,1150))
+picture(s,ROOT/'db/results/week-11/screenshots/06-cumulative-product.png',6.75,2.35,5.85,3.45,(295,483,1395,1150))
+banner(s,'两种模式末行均为 15 件 / 633.30 元；日期模式只列有销售的日期，不补零')
 
-s=new('附录 D：真实业务入口的并发回归证据','答辩备查  /  原始日志摘录',0,
+s=new('附录 D：移动平均的页面证据','答辩备查  /  固定样例日期',0,
+      '左图指定2026-09-27，窗口为09-25至09-27，窗口内当日无销售按0计入，三日平均净销量1.33、净收入50.13元。右图指定2026-11-20，窗口内完全没有销售，页面给出提示并返回三行0，说明补零发生在日期序列上，不是跳过空日期。',
+      ['db/results/week-11/screenshots/07-moving-average.png','db/results/week-11/screenshots/08-moving-average-empty.png','db/results/week-11/README.md'],True)
+txt(s,.65,1.85,5.85,.4,'3 日移动平均 · 指定 2026-09-27',19,TEAL,True)
+txt(s,6.75,1.85,5.85,.4,'同一查询 · 2026-11-20 窗口无销售',19,TEAL,True)
+picture(s,ROOT/'db/results/week-11/screenshots/07-moving-average.png',.65,2.35,5.85,3.45,(295,400,1395,1050))
+picture(s,ROOT/'db/results/week-11/screenshots/08-moving-average-empty.png',6.75,2.35,5.85,3.45,(295,400,1395,1050))
+banner(s,'窗口 = 指定日及其前 2 个日历日；无销售补 0，三行均值仍是三个日历日的平均')
+
+s=new('附录 E：真实业务入口的并发回归证据','答辩备查  /  原始日志摘录',0,
       '原始日志区分简化实验表和真实goods入口。真实业务输入Q、P，实际按P、Q处理。提交轮最终13、12；销售回滚、收货提交轮最终15、13。收货同键重放只入库一次。争用用例两单各买6件，10件库存只完成一单，最终4件。锁记录中B等待goods键的U锁，A持有对应X锁。',
       ['db/results/week-13/business-regression.log','db/results/week-13/README.md'],True)
 rect(s,.65,1.9,12,3.55,NAVY)
 txt(s,.95,2.15,11.4,3.1,'Week 13 real sale commit:\n  ordered goods 3,4; receipt committed once; P=13, Q=12\nWeek 13 real sale rollback:\n  ordered goods 3,4; receipt committed once; P=15, Q=13\nWeek 13 sale race:\n  two requests of 6; one order / one stock movement; P=4',20,WHITE,font='Consolas')
 banner(s,'真实锁记录：A 在 goods 键持有 X；B 对同一键的 U 请求为 WAIT')
 
-s=new('附录 E：评分要求与材料位置逐项对应','答辩备查  /  完整性核对',0,
+s=new('附录 F：评分要求与材料位置逐项对应','答辩备查  /  完整性核对',0,
       '主讲展示代表性流程，附录和指南补齐全部要求。评分重心是设计依据、实现逻辑、验证过程。6分钟不逐条运行所有脚本；如需详细参数、正反例或清理方法，按指南证据索引定位。',
       ['presentation/数据库系统实验课程展示要求.docx','db/results/week-10/README.md','db/results/week-11/README.md','db/results/week-12/README.md','db/results/week-13/README.md'],True)
 table(s,.65,1.88,12,['课程要求','主讲页 / 附录','原始证据'],[
  ['销售统计、库存调整、两类函数','03 / 13','week-10；procedure.sql / function.sql'],
- ['库存审计、完成规则、多行验证','04 / 14','week-11；trigger.sql / sale-entry.sql'],
- ['排名、累计、移动平均、递归','05—06 / 15','week-11、12；window / recursive_query.sql'],
- ['销售、补货的提交及回滚','07—08 / 16','week-10、12、13；两项 transaction.sql'],
- ['双会话、隔离、死锁与改进','08—10 / 16','week-13；双会话日志 + 真实业务回归'],
+ ['库存审计、完成规则、多行验证','04 / 仓库日志','week-11；trigger.sql / sale-entry.sql'],
+ ['排名、累计、移动平均、递归','05—06 / 14—16','week-11、12；window / recursive_query.sql'],
+ ['销售、补货的提交及回滚','07—08 / 17','week-10、12、13；两项 transaction.sql'],
+ ['双会话、隔离、死锁与改进','08—10 / 17','week-13；双会话日志 + 真实业务回归'],
 ],widths=[.36,.20,.44],size=17,rh=.7)
 banner(s,'内容完整性 65%  /  演示与证据 20%  /  表达与问答 15%')
 
@@ -239,7 +251,7 @@ guide='''# 拾光书店 · 第三阶段展示指南
 
 ## 1. 使用范围与交付文件
 
-本指南配套《第X周_组长林泽群_第三阶段展示.pptx》。PPT共17页：第1—12页为6分钟主讲（包含45秒现场演示），第13—17页为答辩与故障备用。第二阶段只用第2页、25秒简要回顾。第10—13周的数据库编程、查询、事务和并发为重点。
+本指南配套《第X周_组长林泽群_第三阶段展示.pptx》。PPT共18页：第1—12页为6分钟主讲（包含45秒现场演示），第13—18页为答辩与故障备用。第二阶段只用第2页、25秒简要回顾。第10—13周的数据库编程、查询、事务和并发为重点。
 
 制作依据为仓库中实际存在的 `presentation/数据库系统实验课程展示要求.docx`。用户所述“数据库系统实验课程展示第三阶段要求.docx”未在目录中找到；现有要求文档包含完整的第三阶段条款。若另有单独修订版，提交前应以该修订版复核。
 
@@ -260,7 +272,7 @@ for m in slides[:12]:
 guide+='''
 建议分工（仅为排练建议，不代表实际开发贡献）：讲解人甲负责第1—4页；讲解人乙负责第5—7页；讲解人丙负责第8—12页及SSMS操作；其他人协助定位证据与回答问题。主讲人也可一人贯穿，成员按已掌握内容参与问答。第三阶段个人开发分工未有完整签收依据，现场只陈述本人实际完成的工作。
 
-若超时：第2页压到15秒；第6页压到15秒；第11页只讲最近一次138项历史验收。第8页现场操作超过45秒，立即切回PPT，展示第16页原始证据并解释结果。现场失败应如实说明，不将历史日志冒充实时输出。
+若超时：第2页压到15秒；第6页压到15秒；第11页只讲最近一次138项历史验收。第8页现场操作超过45秒，立即切回PPT，展示第17页原始证据并解释结果。现场失败应如实说明，不将历史日志冒充实时输出。
 
 ## 3. 展示前准备
 
@@ -268,7 +280,7 @@ guide+='''
 2. 固定统计日期：排名与累计为2026-09-01—09-30，移动平均为2026-09-27。默认“最近30天”可能无样例数据。
 3. 主演示使用全新的专用实验库，名称以 `ShiguangBookstoreWeek13Lab` 开头。简化实验库只需setup.sql创建两张教学表，不必部署整套Web模型；实际业务调用的证据另行展示。
 4. 在同一个实验库打开SSMS窗口A、B，另备观察窗口C。确认A、B的SPID不同，界面同时可见或能快速切换。建议调大编辑器与结果字体到18—20。
-5. 备用证据：第14页多行触发器日志、第15页查询截图、第16页真实并发日志；另提前打开 `db/results/week-13/dual-session-rcsi-off.log` 和 `business-regression.log`。
+5. 备用证据：第14—16页三类窗口查询截图、第17页真实并发日志；另提前打开 `db/results/week-13/dual-session-rcsi-off.log` 和 `business-regression.log`。
 6. 若额外展示Web，使用演示副本及已有本地账号，先执行项目已有doctor检查。不要在课上新建正式账号、重新初始化经营库或等待完整测试。
 
 ## 4. 主演示操作：锁等待与销售提交（45秒）
@@ -308,7 +320,7 @@ SELECT document, completed FROM dbo.week13_document ORDER BY document;
 SELECT @@TRANCOUNT AS open_transactions, XACT_STATE() AS transaction_state;
 ```
 
-第三条查询只能报告当前连接状态，所以A、B均须各自核对。简化表中的S/R分别代表销售/补货完成，不是项目真实销售表结构。真实入口的库存、单据、流水及请求结果通过附录D和原始日志证明。
+第三条查询只能报告当前连接状态，所以A、B均须各自核对。简化表中的S/R分别代表销售/补货完成，不是项目真实销售表结构。真实入口的库存、单据、流水及请求结果通过附录E和原始日志证明。
 
 需要现场锁证据时：B等待期间，在具备相应DMV权限的C窗口打开 `db/week-13/observe.sql`，按文件说明填入A/B的SPID，观察KEY上的X锁及WAIT。主讲45秒内可只展示等待现象，完整锁快照用于问答。
 
@@ -372,13 +384,13 @@ SELECT @@TRANCOUNT AS open_transactions, XACT_STATE() AS transaction_state;
 | --- | --- | --- | --- |
 | 第二阶段简述 | 2 | migration.sql；app/dao.py；ER/er-diagram-web-v1.0.drawio | docs/reports/report-web-v1.0.md；docs/design/design-normalization-v1.0.md |
 | 销售统计、库存调整、补货量、销售表值汇总 | 3、13 | db/procedure.sql；db/function.sql | db/results/week-10/object-contracts.md；sql-cases.txt |
-| 库存审计、完成规则、多行验证 | 4、14 | db/trigger.sql；db/sale-entry.sql；db/tests/week-11-trigger.sql | db/results/week-11/sql-results/50-week11-trigger-cases.log；docs/reports/report-week-11.md |
-| 排名、累计、移动平均 | 5、15 | db/window_query.sql；db/function.sql | db/results/week-11/README.md；screenshots/；sql-results/47—49的log |
+| 库存审计、完成规则、多行验证 | 4 | db/trigger.sql；db/sale-entry.sql；db/tests/week-11-trigger.sql | db/results/week-11/sql-results/50-week11-trigger-cases.log；docs/reports/report-week-11.md |
+| 排名、累计、移动平均 | 5、14—16 | db/window_query.sql；db/function.sql | db/results/week-11/README.md；screenshots/；sql-results/47—49的log |
 | 层级递归 | 6 | db/recursive_query.sql | db/results/week-12/sql-results/recursive-query.log |
-| 销售 / 补货提交和回滚 | 7、8、16 | db/order_transaction.sql；db/restock_transaction.sql；db/operations-entry.sql | db/results/week-10/regression-checks.txt；week-12/README.md；week-13/business-regression.log |
+| 销售 / 补货提交和回滚 | 7、8、17 | db/order_transaction.sql；db/restock_transaction.sql；db/operations-entry.sql | db/results/week-10/regression-checks.txt；week-12/README.md；week-13/business-regression.log |
 | 写锁等待、隔离现象 | 8、9 | db/week-13/write-wait-*.sql；dirty-read-*.sql；repeatable-read-*.sql | db/results/week-13/dual-session-rcsi-off.log；dual-session-rcsi-on.log |
-| 死锁与改进结果 | 10、16 | db/week-13/deadlock-*.sql | db/results/week-13/README.md；business-regression.log |
-| 覆盖与验证边界 | 11、17 | scripts/project_runner.py；tests/ | db/results/week-13/summary.json；README.md |
+| 死锁与改进结果 | 10、17 | db/week-13/deadlock-*.sql | db/results/week-13/README.md；business-regression.log |
+| 覆盖与验证边界 | 11、18 | scripts/project_runner.py；tests/ | db/results/week-13/summary.json；README.md |
 
 ## 9. 逐页讲稿与追问定位
 
@@ -394,7 +406,7 @@ guide+='''## 10. 提交前最后核对
 - 将文件名中的第X周替换为实际展示周；封面组员姓名按实际团队核对。
 - 确认PPT主讲页1—12总计6分钟，45秒演示已计入；问答另留2分钟。
 - 运行一次提交轮和一次回滚轮，确认清理后可恢复到P=10、Q=8、S=0、R=0。
-- 原始日志与截图均已预先打开；切回PPT第16页作为故障备用。
+- 原始日志与截图均已预先打开；切回PPT第17页作为故障备用。
 - 对“订单完成过程替代触发器”“临时教学递归树”“历史验收未在本次重跑”保持一致表述。
 - 全体组员知道自己负责的讲解、操作与问答范围；个人贡献只按实际工作陈述。
 '''
