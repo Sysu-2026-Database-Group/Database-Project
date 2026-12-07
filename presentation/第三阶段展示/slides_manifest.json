@@ -1,0 +1,215 @@
+[
+  {
+    "n": 1,
+    "title": "让每一笔销售与补货，都能对账、回滚、复现",
+    "seconds": 15,
+    "notes": "我们是拾光书店项目组，成员为林泽群、黄智亮、梁宇聪。第二阶段已经完成数据设计和应用入口。本次重点说明第10至13周如何通过数据库编程、事务和并发控制，保证销售与补货的数据一致性。",
+    "sources": [
+      "presentation/数据库系统实验课程展示要求.docx",
+      "README.md"
+    ],
+    "appendix": false
+  },
+  {
+    "n": 2,
+    "title": "第二阶段：模型、受限入口与应用流程已经打通",
+    "seconds": 25,
+    "notes": "第二阶段围绕共享库存建模，可售量等于在架量减已订量。规范化按函数依赖逐表判断；例如预订到期时刻是有意保留的派生值，不能笼统声称所有表都严格满足3NF。迁移通过前后查询和回归核对语义。应用提供顾客、收银、库管、店长入口，DAO采用问号占位符绑定参数，并验证非法输入和越权。下面把重点转到数据库内部。",
+    "sources": [
+      "docs/reports/report-web-v1.0.md",
+      "docs/design/design-normalization-v1.0.md",
+      "db/migration.sql",
+      "db/results/week-6/acceptance/README.md",
+      "app/dao.py"
+    ],
+    "appendix": false
+  },
+  {
+    "n": 3,
+    "title": "程序对象各司其职：计算复用，写入受控",
+    "seconds": 35,
+    "notes": "销售统计过程提供门店总计，销售汇总表值函数提供每商品行集。这里按成交口径统计，不能和后面扣除退货的净口径混用。补货函数计算目标可售量与当前可售量的差值，低于零取零，它只给建议，不自动入库。库存调整过程在调用方事务内同步更新商品库存和库存流水。历史用例中，在架12、已订4、目标10，建议补2；统计用例是2单4件，原价45元、实收42.25元。",
+    "sources": [
+      "db/results/week-10/object-contracts.md",
+      "db/results/week-10/sql-cases.txt",
+      "db/procedure.sql",
+      "db/function.sql"
+    ],
+    "appendix": false
+  },
+  {
+    "n": 4,
+    "title": "库存审计按集合校验，订单完成由过程保障",
+    "seconds": 30,
+    "notes": "库存审计触发器监听库存流水插入，检查前后库存非负、差值正确，以及每个商品本批最后一条流水与当前库存一致。它使用inserted集合和ROW_NUMBER，所以一次两行也能处理；历史记录中多行正例通过，错误after返回52403。库存及流水的主保障仍是库存调整过程的同一事务。订单完成方面，项目没有已完成状态，经助教确认采用销售事务提交即完成，由过程校验、请求键和唯一索引防止非法或重复成交。",
+    "sources": [
+      "db/results/week-11/README.md",
+      "db/trigger.sql",
+      "db/tests/week-11-trigger.sql",
+      "docs/reports/report-week-11.md"
+    ],
+    "appendix": false
+  },
+  {
+    "n": 5,
+    "title": "高级查询：先统一净口径，再解释窗口的意义",
+    "seconds": 35,
+    "notes": "三类窗口查询采用统一净口径：销量扣退货，实收按原价比例分摊后扣退款，退货归回原销售。排名用RANK保留并列，例如4件第一、两个3件并列第二，下一名是第四。累计按日期求和，九月样例最终15件、633.30元。移动平均先补齐日历日期，再做三行窗口；9月25至27日销量1、3、0，所以均值1.33。补零保证三行代表三个日历日。",
+    "sources": [
+      "db/results/week-11/README.md",
+      "db/window_query.sql",
+      "db/function.sql"
+    ],
+    "appendix": false
+  },
+  {
+    "n": 6,
+    "title": "层级递归：锚点找根，递归成员找后代",
+    "seconds": 20,
+    "notes": "递归查询使用独立临时教学树，因为实际商品只有图书和文创两个平级类型。锚点定位根，递归成员沿parent_id寻找子节点，并累计相对层级和ID路径。路径防重复访问，最大递归100层。实际断言中，根节点有5个后代，中间节点有1个，叶和不存在编号都返回0，但root_exists可以区分二者。",
+    "sources": [
+      "db/recursive_query.sql",
+      "db/results/week-12/sql-results/recursive-query.log",
+      "docs/reports/report-week-12.md"
+    ],
+    "appendix": false
+  },
+  {
+    "n": 7,
+    "title": "事务边界：销售与收货都要求整笔一致",
+    "seconds": 35,
+    "notes": "销售事务统一提交销售单、明细、库存及其流水、资金、相关积分和请求结果。收货要求采购单已审批且已付款，统一提交库存、入库流水、采购状态、收货人和时间以及请求结果。内部库存过程不单独提交，由外层业务过程控制边界。同一请求键同内容返回原结果。故障测试在首项库存和流水已写入后注入错误，比较前后快照确认没有半张单或半次入库；并在清理前检查事务状态。",
+    "sources": [
+      "docs/reports/report-week-12.md",
+      "db/results/week-12/README.md",
+      "db/order_transaction.sql",
+      "db/restock_transaction.sql",
+      "db/results/week-10/README.md"
+    ],
+    "appendix": false
+  },
+  {
+    "n": 8,
+    "title": "现场演示：销售未提交时，补货为什么等待？",
+    "seconds": 45,
+    "notes": "现在在专用教学实验库演示。A将P从10减到8，保持事务未提交。B给同一商品补5件，它会等待A持有的排他锁。这里执行A的提交步骤，销售完成标记写入并提交，B继续并提交。最终P等于10减2加5，也就是13，销售和补货完成标记都是1。若A改为回滚，销售扣减和完成记录撤销，B完成后P是15。真实业务入口的对应证据在下一页和附录。",
+    "sources": [
+      "db/week-13/README.md",
+      "db/week-13/write-wait-a.sql",
+      "db/week-13/write-wait-b.sql",
+      "db/results/week-13/dual-session-rcsi-off.log"
+    ],
+    "appendix": false
+  },
+  {
+    "n": 9,
+    "title": "隔离级别改变可见性，写入仍需等待冲突锁",
+    "seconds": 35,
+    "notes": "脏读实验中，未提交读看到补货后的15，但对方回滚后实际还是10。已提交读不会看到这个脏值：RCSI关闭时等待，开启时可直接读到已提交版本10。已提交读下两次读取可以是10和15，可重复读则保持已读行的共享锁，两次都是10，但仍不能排除幻读。真实销售入口还验证了两单各买6件争用10件库存，结果只有一单成交，最终剩4件。",
+    "sources": [
+      "db/results/week-13/README.md",
+      "db/results/week-13/dual-session-rcsi-on.log",
+      "db/results/week-13/business-regression.log"
+    ],
+    "appendix": false
+  },
+  {
+    "n": 10,
+    "title": "死锁改进：让商品以同一顺序取锁与更新",
+    "seconds": 35,
+    "notes": "反向更新时，A先持有P再等Q，B先持有Q再等P，形成循环等待。本实验把B设为低优先级，B收到1205并回滚，只有销售完成，P、Q是8和7。重置后两边统一按商品编号先P后Q，B在P处等待且尚未占用Q，A可以完成，本例循环消失，最终P、Q是13和12。真实业务即使以Q、P传入，也验证流水按P、Q写入。这个改进消除了本例循环，不能宣称系统永远不会死锁。",
+    "sources": [
+      "db/results/week-13/README.md",
+      "db/week-13/deadlock-a.sql",
+      "db/week-13/deadlock-b.sql",
+      "db/results/week-13/business-regression.log"
+    ],
+    "appendix": false
+  },
+  {
+    "n": 11,
+    "title": "证据覆盖正例、反例、回滚与并发结果",
+    "seconds": 30,
+    "notes": "这些结论有按周归档的代码和原始证据。第10周验证过程和函数调用，第11周验证触发器与窗口查询，第12周验证递归、销售和收货事务，第13周补齐隔离和死锁对照。最近一次记录是12月2日的138项全量测试通过，失败、错误、跳过都是0，状态恢复和临时登录清理也通过。这是历史验收记录，本次材料制作未重新运行数据库实验；也不将它表述成跨机器验收。",
+    "sources": [
+      "db/results/week-13/README.md",
+      "db/results/week-13/summary.json",
+      "db/results/week-10/README.md",
+      "db/results/week-11/README.md",
+      "db/results/week-12/README.md"
+    ],
+    "appendix": false
+  },
+  {
+    "n": 12,
+    "title": "本阶段交付：把业务规则变成可验证的数据库行为",
+    "seconds": 20,
+    "notes": "本阶段的成果可以归纳为三点：过程和函数让计算口径一致、写入入口受控；事务让销售、库存、资金与单据整笔提交或撤销；并发实验用锁、隔离和取锁顺序解释最终结果。展示材料保留了课程要求与具体证据的对应关系。订单完成采用助教确认的过程方案，递归采用独立教学树，边界都已说明。下面进入问答。",
+    "sources": [
+      "docs/reports/report-week-11.md",
+      "docs/reports/report-week-12.md",
+      "db/results/week-13/README.md"
+    ],
+    "appendix": false
+  },
+  {
+    "n": 13,
+    "title": "附录 A：对象调用与统计口径",
+    "seconds": 0,
+    "notes": "完整调用参数见object-contracts.md。身份参数均包含employee_phone与session_version。第10周原价与成交实收统计，和第11周归回原销售的净统计不同；不能将两组样例数字直接比较。",
+    "sources": [
+      "db/results/week-10/object-contracts.md",
+      "docs/reports/report-week-11.md"
+    ],
+    "appendix": true
+  },
+  {
+    "n": 14,
+    "title": "附录 B：触发器多行操作的实际输出",
+    "seconds": 0,
+    "notes": "下方为仓库原始日志摘录。多行用例一次插入同一商品两条连续购入流水，10到11与11到12，当前库存为12。按商品选取本批最后一条流水进行末值校验，而不是把每行after都与12比较。single update表示先减少goods库存再插入流水，不是UPDATE触发器。",
+    "sources": [
+      "db/results/week-11/sql-results/50-week11-trigger-cases.log",
+      "db/tests/week-11-trigger.sql",
+      "db/trigger.sql"
+    ],
+    "appendix": true
+  },
+  {
+    "n": 15,
+    "title": "附录 C：窗口查询的实际页面证据",
+    "seconds": 0,
+    "notes": "截图来自第11周演示副本，左侧为净收入排名，右侧为指定2026-09-27的移动平均。截图与原始SQL、页面测试均在week-11归档。今天重放应使用固定历史日期，避免默认最近30天出现空数据。",
+    "sources": [
+      "db/results/week-11/screenshots/03-ranking-manager-revenue.png",
+      "db/results/week-11/screenshots/07-moving-average.png",
+      "db/results/week-11/README.md"
+    ],
+    "appendix": true
+  },
+  {
+    "n": 16,
+    "title": "附录 D：真实业务入口的并发回归证据",
+    "seconds": 0,
+    "notes": "原始日志区分简化实验表和真实goods入口。真实业务输入Q、P，实际按P、Q处理。提交轮最终13、12；销售回滚、收货提交轮最终15、13。收货同键重放只入库一次。争用用例两单各买6件，10件库存只完成一单，最终4件。锁记录中B等待goods键的U锁，A持有对应X锁。",
+    "sources": [
+      "db/results/week-13/business-regression.log",
+      "db/results/week-13/README.md"
+    ],
+    "appendix": true
+  },
+  {
+    "n": 17,
+    "title": "附录 E：评分要求与材料位置逐项对应",
+    "seconds": 0,
+    "notes": "主讲展示代表性流程，附录和指南补齐全部要求。评分重心是设计依据、实现逻辑、验证过程。6分钟不逐条运行所有脚本；如需详细参数、正反例或清理方法，按指南证据索引定位。",
+    "sources": [
+      "presentation/数据库系统实验课程展示要求.docx",
+      "db/results/week-10/README.md",
+      "db/results/week-11/README.md",
+      "db/results/week-12/README.md",
+      "db/results/week-13/README.md"
+    ],
+    "appendix": true
+  }
+]
