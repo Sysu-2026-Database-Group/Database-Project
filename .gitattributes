@@ -30,3 +30,5 @@ docs/specs/spec-data-dictionary.md text eol=crlf
 docs/tasks/task-week-6.md text eol=crlf
 ER/er-diagram-v1.4.drawio text eol=crlf
 ER/er-diagram-v1.4.drawio.png -text
+presentation/**/*.pptx filter=lfs diff=lfs merge=lfs -text
+presentation/**/*.mp4 filter=lfs diff=lfs merge=lfs -text

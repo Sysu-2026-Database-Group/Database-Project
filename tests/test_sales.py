@@ -636,6 +636,15 @@ class SaleDatabaseTests(unittest.TestCase):
         self.assertEqual(self.sql('''SELECT SUM(m.quantity),SUM(i.quantity)
             FROM dbo.stock_movement m JOIN dbo.sale_item i ON i.sale_id=m.sale_id AND i.goods_id=m.goods_id
             WHERE m.sale_id=? AND m.change_type=N'卖出' ''',(sale_id,)),[(-1,1)])
+        print('W12-SALE-RESULT ' + json.dumps(dict(
+            database=TEST_DATABASE, sale_id=sale_id,
+            new_sales=self.sql("SELECT COUNT(*) FROM dbo.sale WHERE no LIKE 'W7S%'")[0][0]-before_sales,
+            new_requests=self.sql('SELECT COUNT(*) FROM api.sale_request')[0][0]-before_requests,
+            movement_and_sold=self.sql('''SELECT SUM(m.quantity),SUM(i.quantity)
+                FROM dbo.stock_movement m JOIN dbo.sale_item i
+                  ON i.sale_id=m.sale_id AND i.goods_id=m.goods_id
+                WHERE m.sale_id=? AND m.change_type=N'卖出' ''',(sale_id,))[0],
+        ), ensure_ascii=False), flush=True)
 
     def concurrent_create(self, previews):
         barrier = threading.Barrier(len(previews))

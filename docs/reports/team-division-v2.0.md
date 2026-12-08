@@ -7,7 +7,7 @@
 
 | 姓名 | 角色 | 第三阶段主要工作 | 证据（提交 / 文件 / 验收） | 本人签收 |
 |---|---|---|---|---|
-| 林泽群 | 队长 | 第 12 周递归查询与业务事务；第三阶段展示起草 | `25bf7b9`；`db/recursive_query.sql`、`db/order_transaction.sql`、`db/restock_transaction.sql`；[第 12 周验收](../../db/results/week-12/README.md)、[实验报告](report-week-12.md)；`ac2f280` 与 [展示材料](../../presentation/第三阶段展示/) | ☐ |
+| 林泽群 | 队长 | 第 12 周递归查询与业务事务；第三阶段展示起草 | `25bf7b9`；`db/recursive_query.sql`、`db/order_transaction.sql`、`db/restock_transaction.sql`；[第 12 周验收](../../db/results/week-12/README.md)、[实验报告](report-week-12.md)；`ac2f280` 与 [展示材料](../../presentation/正式展示/) | ☐ |
 | 黄智亮 | 队员 | 第 11 周触发器与窗口函数；第 10 周 review 与修复 | `969f9b3`、`4f02a95`；`db/trigger.sql`、`db/window_query.sql`；[第 11 周验收](../../db/results/week-11/README.md)、[实验报告](report-week-11.md)；[第 10 周审查反馈](../../drafts/Week10审查反馈-20261116.md) | ☐ |
 | 梁宇聪 | 队员 | 第 10 周存储过程与函数；第 13 周并发控制 | `5517f84`、`7eb8266`；`db/procedure.sql`、`db/function.sql`、`db/week-13/`；[第 10 周验收](../../db/results/week-10/README.md)、[第 13 周验收](../../db/results/week-13/README.md) | ☐ |
 

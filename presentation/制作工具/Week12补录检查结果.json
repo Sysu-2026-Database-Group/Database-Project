@@ -1,0 +1,62 @@
+{
+  "slides": 40,
+  "original_slides": 35,
+  "new_slides": 5,
+  "videos": 10,
+  "powerpoint_media": [
+    {
+      "page": 6,
+      "length_ms": 25000
+    },
+    {
+      "page": 11,
+      "length_ms": 106334
+    },
+    {
+      "page": 12,
+      "length_ms": 216434
+    },
+    {
+      "page": 15,
+      "length_ms": 184100
+    },
+    {
+      "page": 17,
+      "length_ms": 115967
+    },
+    {
+      "page": 19,
+      "length_ms": 87400
+    },
+    {
+      "page": 25,
+      "length_ms": 119950
+    },
+    {
+      "page": 26,
+      "length_ms": 238983
+    },
+    {
+      "page": 27,
+      "length_ms": 277433
+    },
+    {
+      "page": 31,
+      "length_ms": 55500
+    }
+  ],
+  "original_seven_media_preserved": true,
+  "week12_original_video_sha256": {
+    "81223a1eca1e591afbe6d6ecf9353ea578bfcb30318285e69149206ff72529c1": "递归结果.mp4",
+    "d9908c1ccdcfc49b235b7ff6d03aeba9214453b8b225bdbfa5a8aa5474a40264": "销售确认.mp4",
+    "3e8871fde2e0052ab5d26cd8f9625b5259bb5c1604bc06069fd4fad31cb84b79": "供应商收货.mp4"
+  },
+  "checks": [
+    "PowerPoint打开与逐页渲染通过",
+    "ZIP完整性通过",
+    "内部关系通过",
+    "页码通过",
+    "原片字节一致"
+  ],
+  "database_tests_rerun": false
+}

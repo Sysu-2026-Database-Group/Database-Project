@@ -1,0 +1,200 @@
+{
+  "presentation": "正式展示\\第三阶段展示_按周分工版.pptx",
+  "slides": 35,
+  "default_slides": 23,
+  "default_seconds": 360,
+  "hidden_slides": [
+    11,
+    12,
+    15,
+    17,
+    19,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+  ],
+  "sections": [
+    {
+      "name": "开场与展示路线",
+      "start": 1,
+      "count": 3
+    },
+    {
+      "name": "Week10 · 梁宇聪 · 存储过程与函数",
+      "start": 4,
+      "count": 3
+    },
+    {
+      "name": "Week11 · 黄智亮 · 触发器与窗口查询",
+      "start": 7,
+      "count": 13
+    },
+    {
+      "name": "Week12 · 林泽群 · 递归查询与业务事务",
+      "start": 20,
+      "count": 3
+    },
+    {
+      "name": "Week13 · 梁宇聪 · 并发控制",
+      "start": 23,
+      "count": 4
+    },
+    {
+      "name": "验收与总结",
+      "start": 27,
+      "count": 2
+    },
+    {
+      "name": "答辩附录",
+      "start": 29,
+      "count": 7
+    }
+  ],
+  "weeks": {
+    "10": {
+      "speaker": "梁宇聪",
+      "title": "存储过程与函数",
+      "color": "007F80",
+      "start": 4,
+      "end": 6,
+      "topics": [
+        "销售统计与商品汇总",
+        "补货建议量计算",
+        "库存调整与审计流水"
+      ],
+      "next": "Week11 · 黄智亮"
+    },
+    "11": {
+      "speaker": "黄智亮",
+      "title": "触发器与窗口查询",
+      "color": "66549A",
+      "start": 7,
+      "end": 19,
+      "topics": [
+        "库存审计与订单完成规则",
+        "净口径与排名查询",
+        "累计查询与三日移动平均"
+      ],
+      "next": "Week12 · 林泽群"
+    },
+    "12": {
+      "speaker": "林泽群",
+      "title": "递归查询与业务事务",
+      "color": "AA6A22",
+      "start": 20,
+      "end": 22,
+      "topics": [
+        "递归 CTE：层级、路径与边界",
+        "销售事务：提交、幂等与回滚",
+        "收货事务：前置条件与留痕"
+      ],
+      "next": "Week13 · 梁宇聪"
+    },
+    "13": {
+      "speaker": "梁宇聪",
+      "title": "并发控制与死锁改进",
+      "color": "3469A4",
+      "start": 23,
+      "end": 26,
+      "topics": [
+        "双会话写入等待",
+        "隔离级别与数据可见性",
+        "反序死锁与同序更新"
+      ],
+      "next": "全组验收与总结"
+    }
+  },
+  "videos": [
+    {
+      "file": "录屏素材\\Week10_梁宇聪\\Week10_01_存储过程与函数.mp4",
+      "page": 6,
+      "sha256": "46283d91c36eb551a010ed93ce3d1388a27cea5f85cf4cd180ae858e02997768",
+      "embedded_part": "ppt/media/media1.mp4"
+    },
+    {
+      "file": "录屏素材\\Week11_黄智亮\\Week11_01_库存审计.mp4",
+      "page": 11,
+      "sha256": "978036410ccaa98ab37624d43d67dd83f4ac108e2888d8b29bdfc37288a9895f",
+      "embedded_part": "ppt/media/media2.mp4"
+    },
+    {
+      "file": "录屏素材\\Week11_黄智亮\\Week11_02_订单完成.mp4",
+      "page": 12,
+      "sha256": "db2cbd52c0279899bfe1a623c6a55878f3be5b3b9d60b4fd4ac48b33b5728436",
+      "embedded_part": "ppt/media/media3.mp4"
+    },
+    {
+      "file": "录屏素材\\Week11_黄智亮\\Week11_03_排名查询.mp4",
+      "page": 15,
+      "sha256": "4182fbc6f21d23529608040193307adce4b7b7fc272a6bdd8a5f9f511be2b661",
+      "embedded_part": "ppt/media/media4.mp4"
+    },
+    {
+      "file": "录屏素材\\Week11_黄智亮\\Week11_04_累计查询.mp4",
+      "page": 17,
+      "sha256": "99392f23fa8e987bfe4f87d9d50cc9d8e4280fc8b6647a3030c1a6e6e383de8b",
+      "embedded_part": "ppt/media/media5.mp4"
+    },
+    {
+      "file": "录屏素材\\Week11_黄智亮\\Week11_05_移动平均.mp4",
+      "page": 19,
+      "sha256": "1631e8c24aa02fd8cfecfd3358c71af3ffcf5fb25fa0b8621ea7966c2162ad2e",
+      "embedded_part": "ppt/media/media6.mp4"
+    },
+    {
+      "file": "录屏素材\\Week13_梁宇聪\\Week13_01_死锁与同序更新.mp4",
+      "page": 26,
+      "sha256": "c61b5f90e2e57f6a277226f31d4077bbf8ac4464f8fad0db918102d52d98ec62",
+      "embedded_part": "ppt/media/media7.mp4"
+    }
+  ],
+  "powerpoint_media": [
+    {
+      "page": 6,
+      "name": "Week10 SSMS 录屏",
+      "length_ms": 25000
+    },
+    {
+      "page": 11,
+      "name": "Week11_01_库存审计",
+      "length_ms": 106334
+    },
+    {
+      "page": 12,
+      "name": "Week11_02_订单完成",
+      "length_ms": 216434
+    },
+    {
+      "page": 15,
+      "name": "Week11_03_排名查询",
+      "length_ms": 184100
+    },
+    {
+      "page": 17,
+      "name": "Week11_04_累计查询",
+      "length_ms": 115967
+    },
+    {
+      "page": 19,
+      "name": "Week11_05_移动平均",
+      "length_ms": 87400
+    },
+    {
+      "page": 26,
+      "name": "Week13 SSMS 录屏",
+      "length_ms": 55500
+    }
+  ],
+  "checks": {
+    "zip_crc": "PASS",
+    "package_targets": "PASS",
+    "original_video_bytes": "PASS",
+    "native_sections": "PASS",
+    "weekly_labels": "PASS",
+    "external_movie_links": 0
+  }
+}

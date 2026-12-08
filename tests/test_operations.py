@@ -118,6 +118,17 @@ class OperationsDatabaseTests(unittest.TestCase):
         self.assertIsNotNone(received_at)
         self.assertEqual(self.scalar("SELECT COUNT(*) FROM api.operation_request WHERE action='receive'"), 1)
         self.assertEqual(self.scalar("SELECT SUM(CASE direction WHEN N'收' THEN amount ELSE -amount END) FROM dbo.fund_flow WHERE reason_type NOT IN (N'注资',N'提现')"), Decimal('-30'))
+        print('W12-RECEIVE-RESULT ' + json.dumps(dict(
+            database=self.scalar('SELECT DB_NAME()'), purchase_id=purchase, goods_id=goods,
+            stock_before=row.stock_total,
+            stock_after=self.scalar('SELECT stock_total FROM dbo.goods WHERE id=?', goods),
+            movement=list(self.connection.cursor().execute(
+                'SELECT stock_before,stock_after,quantity FROM dbo.stock_movement WHERE request_id=?', purchase).fetchone()),
+            status=self.scalar('SELECT status FROM dbo.purchase_request WHERE id=?', purchase),
+            received_by=received_by, received_at=received_at.isoformat(),
+            receive_requests=self.scalar("SELECT COUNT(*) FROM api.operation_request WHERE action='receive'"),
+            payment_rows=self.scalar('SELECT COUNT(*) FROM dbo.fund_flow WHERE request_id=?', purchase),
+        ), ensure_ascii=False), flush=True)
 
     def test_draft_edit_remove_and_cancellation_preserve_document(self):
         goods, supplier, purchase = self.setup_purchase()
@@ -328,8 +339,18 @@ class OperationsDatabaseTests(unittest.TestCase):
         self.connection.rollback()
         self.connection.autocommit = True
         try:
-            self.assertEqual(self.scalar('SELECT @@TRANCOUNT'), 0)
+            transaction_count = self.scalar('SELECT @@TRANCOUNT')
+            self.assertEqual(transaction_count, 0)
         finally:
             self.connection.autocommit = False
         self.assertEqual(self.scalar("SELECT OBJECT_ID('dbo.p2_test_fail_stock','TR')"), None)
         self.assertEqual(self.scalar('SELECT COUNT(*) FROM api.operation_request'), 0)
+        print('W12-RECEIVE-ROLLBACK ' + json.dumps(dict(
+            database=self.scalar('SELECT DB_NAME()'), error=caught.exception.code,
+            snapshot_equal=dict(zip(
+                ['goods', 'purchase_request', 'purchase_request_item', 'stock_movement', 'fund_flow', 'operation_request'],
+                [a == b for a, b in zip(after, before)])),
+            transaction_count=transaction_count,
+            failure_trigger_exists=self.scalar("SELECT OBJECT_ID('dbo.p2_test_fail_stock','TR')") is not None,
+            remaining_requests=self.scalar('SELECT COUNT(*) FROM api.operation_request'),
+        ), ensure_ascii=False), flush=True)
