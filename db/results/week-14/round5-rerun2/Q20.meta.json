@@ -1,0 +1,26 @@
+{
+  "id": "Q20",
+  "question": "核对商品账面库存和库存流水：列出每个商品的编号、名称、账面库存、最近一条流水的变动后数量，并标出两者是否一致；没有流水的商品也要列出来。",
+  "status": "ok",
+  "elapsed_ms": 1338,
+  "usage": {
+    "prompt_tokens": 19103,
+    "completion_tokens": 279,
+    "total_tokens": 19382
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"WITH last_move AS (SELECT goods_id, stock_after, ROW_NUMBER() OVER (PARTITION BY goods_id ORDER BY changed_at DESC, id DESC) AS rn FROM dbo.stock_movement) SELECT g.id AS 商品编号, g.name AS 商品名称, g.stock_total AS 账面库存, lm.stock_after AS 最近流水变动后数量, CASE WHEN lm.stock_after IS NULL THEN N'无流水' WHEN lm.stock_after = g.stock_total THEN N'一致' ELSE N'不一致' END AS 是否一致 FROM dbo.goods g LEFT JOIN last_move lm ON lm.goods_id = g.id AND lm.rn = 1 ORDER BY g.id\",\"tables\":[\"dbo.goods\",\"dbo.stock_movement\"],\"conditions\":[\"以 goods 为主表左连接 stock_movement，保证没有流水的商品也列出\",\"按 goods_id 分组，用 changed_at DESC、id DESC 取每个商品最近一条流水\",\"一致性判断：最近一条流水的 stock_after 与 goods.stock_total 相等为一致，无流水单独标注\"],\"assumptions\":[\"账面库存取 goods.stock_total（在架总量）\",\"最近一条流水按 changed_at 倒序、同一时刻按 id 倒序确定\"]}",
+  "tables": [
+    "dbo.goods",
+    "dbo.stock_movement"
+  ],
+  "conditions": [
+    "以 goods 为主表左连接 stock_movement，保证没有流水的商品也列出",
+    "按 goods_id 分组，用 changed_at DESC、id DESC 取每个商品最近一条流水",
+    "一致性判断：最近一条流水的 stock_after 与 goods.stock_total 相等为一致，无流水单独标注"
+  ],
+  "assumptions": [
+    "账面库存取 goods.stock_total（在架总量）",
+    "最近一条流水按 changed_at 倒序、同一时刻按 id 倒序确定"
+  ]
+}

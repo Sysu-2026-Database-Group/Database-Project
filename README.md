@@ -144,7 +144,7 @@ Database-Project/
 | `docs/specs/spec-businesses.md` | 业务清单与**业务流程**（15 条动作链）+ R 系列规定 | ✅ 已敲定 |
 | `docs/specs/spec-data-boundary.md` | 数据边界清单：什么进库 / 什么不进库（逐条给理由） | ✅ 已敲定 |
 | `docs/specs/spec-data-dictionary.md` | 数据字典：19 张基表的字段、域、码与样例元组；Web 增量实体见 `docs/design/web-model-extension.md` | 设计口径 |
-| `docs/tasks/task-week-N.md` | 第 N 周任务说明：官方原文、本组任务说明与验收标准 | 第 1—6 周、[第 10 周](docs/tasks/task-week-10.md)、[第 11 周](docs/tasks/task-week-11.md)、[第 12 周](docs/tasks/task-week-12.md)、[第 13 周](docs/tasks/task-week-13.md) |
+| `docs/tasks/task-week-N.md` | 第 N 周任务说明：官方原文、本组任务说明与验收标准 | 第 1—6 周、[第 10 周](docs/tasks/task-week-10.md)、[第 11 周](docs/tasks/task-week-11.md)、[第 12 周](docs/tasks/task-week-12.md)、[第 13 周](docs/tasks/task-week-13.md)、[第 14 周](docs/tasks/task-week-14.md) |
 | [第 10 周交付与验收](db/results/week-10/README.md) | 存储过程、函数、调用试验及审核复验 | 隔离副本技术验证通过 |
 | `docs/tasks/task-v0.1.md` | 第一阶段作业（可运行的数据库原型 v0.1）任务说明与验收标准 | 当前口径 |
 | `docs/reports/report-v0.1.md` | v0.1 阶段总结：场景、边界、表设计、约束权限、过程与问题修正 | ✅ 已整理 |

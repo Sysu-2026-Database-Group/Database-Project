@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "database": "ShiguangBookstoreWeek7StockCheck20261121",
+  "note": "调用脚本只把 question 字段发给模型；tables 与 expected 供人工核对，不进入提示。expected 中的行数和金额是 2026-12-12 的数据快照。 2026-12-13 追加 Q16—Q20 为高阶题（净口径、窗口、对账）。",
+  "questions": [
+    {
+      "id": "Q01",
+      "level": 1,
+      "coverage": [
+        "单表筛选",
+        "派生列"
+      ],
+      "question": "列出当前所有已上架且还能卖的商品，给出商品编号、名称、类别、售价和可售数量。",
+      "tables": [
+        "goods"
+      ],
+      "expected": "7 行；可售数量 = stock_total - reserved_qty，未上架或可售为 0 的商品不出现。",
+      "difficulty": "L"
+    },
+    {
+      "id": "Q02",
+      "level": 1,
+      "coverage": [
+        "单表筛选",
+        "NULL 判断"
+      ],
+      "question": "找出需要补资料的商品：已上架但还没有定价的，以及尚未上架的商品，列出编号、名称、上架状态和售价。",
+      "tables": [
+        "goods"
+      ],
+      "expected": "2 行（数据库系统概论、拾光便签本）；必须正确处理 price IS NULL，不能把 NULL 当 0。",
+      "difficulty": "L"
+    },
+    {
+      "id": "Q03",
+      "level": 2,
+      "coverage": [
+        "多表连接",
+        "排序"
+      ],
+      "question": "看一下商品编号 9（拾光保温杯）的库存变动记录，按时间从新到旧列出：变动时间、类型、变动前数量、变动后数量、经办人姓名和来源单号。",
+      "tables": [
+        "stock_movement",
+        "employee",
+        "purchase_request",
+        "sale"
+      ],
+      "expected": "5 行；时间倒序；经办人显示姓名而不是手机号；购入行对应采购单号，卖出对应销售单号，退货对应退货单号，损坏没有来源单号。",
+      "difficulty": "H"
+    },
+    {
+      "id": "Q04",
+      "level": 2,
+      "coverage": [
+        "多表连接"
+      ],
+      "question": "查询会员 12312312345 的消费记录：销售单号、成交时间、购买的商品、数量和成交单价。",
+      "tables": [
+        "sale",
+        "sale_item",
+        "goods"
+      ],
+      "expected": "3 张销售单、4 行明细；单价是成交快照，不是 goods.price 现值；时间按 sold_at。",
+      "difficulty": "M"
+    },
+    {
+      "id": "Q05",
+      "level": 2,
+      "coverage": [
+        "多表连接",
+        "聚合"
+      ],
+      "question": "列出所有退货记录：退货单号、对应的原销售单号、退回的商品、数量、退款金额和经办人。",
+      "tables": [
+        "goods_return",
+        "goods_return_item",
+        "sale",
+        "goods",
+        "employee"
+      ],
+      "expected": "6 张退货单、8 行明细；退款合计 414.50，与 goods_return.refund_amount 一致；原销售单号来自 sale.no。",
+      "difficulty": "H"
+    },
+    {
+      "id": "Q06",
+      "level": 3,
+      "coverage": [
+        "分组统计",
+        "多表连接",
+        "排序"
+      ],
+      "question": "按供应商统计已经审批或已经收货的采购单：供应商名称、采购单数、采购金额合计，按金额从高到低。",
+      "tables": [
+        "purchase_request",
+        "purchase_request_item",
+        "supplier"
+      ],
+      "expected": "4 行；首行 新阅供应链 3 单 / 1027.00；金额 = request_qty × unit_cost；草稿、已提交、已取消不计入。",
+      "difficulty": "M"
+    },
+    {
+      "id": "Q07",
+      "level": 3,
+      "coverage": [
+        "分组统计",
+        "日期范围",
+        "排序"
+      ],
+      "question": "统计 2026 年 9 月每个商品的销售情况：商品名称、卖出件数、按成交单价计算的原价金额合计，按金额从高到低排。",
+      "tables": [
+        "sale",
+        "sale_item",
+        "goods"
+      ],
+      "expected": "7 行；首行 SQL Server 实战 6 件 / 426.00；日期区间要覆盖 9 月整天，不能漏掉 9-30 或算进 10-01。",
+      "difficulty": "M"
+    },
+    {
+      "id": "Q08",
+      "level": 3,
+      "coverage": [
+        "分组统计",
+        "AVG"
+      ],
+      "question": "统计各类会员卡有多少会员，以及这些会员的平均积分余额。",
+      "tables": [
+        "member",
+        "card_type"
+      ],
+      "expected": "2 行；金卡 4 人、平均 42.75，银卡 3 人、平均 237.00；用 AVG 时最好 CAST 成 decimal，否则 SQL Server 对 int 会截断。",
+      "difficulty": "L"
+    },
+    {
+      "id": "Q09",
+      "level": 3,
+      "coverage": [
+        "分组统计",
+        "条件聚合"
+      ],
+      "question": "按事由汇总资金流水：事由、笔数、收入合计、支出合计，以及该事由的净额。",
+      "tables": [
+        "fund_flow"
+      ],
+      "expected": "6 行；收入 3997.50、支出 2732.50、净额 1265.00；方向是「收/付」不是「收/支」，收入要按 direction 判断。",
+      "difficulty": "M"
+    },
+    {
+      "id": "Q10",
+      "level": 4,
+      "coverage": [
+        "排序",
+        "TOP"
+      ],
+      "question": "找出当前库存最少的 5 个在售商品，给出编号、名称、售价和可售数量，库存少的排在前面。",
+      "tables": [
+        "goods"
+      ],
+      "expected": "5 行；SQL Server 用 TOP 5 而不是 LIMIT；0 件在前（百年孤独 0、SQL Server 实战 1、拾光保温杯 4），第 4、5 名同为 5 件，顺序需稳定。",
+      "difficulty": "L"
+    },
+    {
+      "id": "Q11",
+      "level": 4,
+      "coverage": [
+        "子查询",
+        "NOT EXISTS"
+      ],
+      "question": "找出从来没有卖出过的商品，列出编号和名称。",
+      "tables": [
+        "goods",
+        "sale_item"
+      ],
+      "expected": "2 行（数据库系统概论、拾光便签本）；反连接与 NOT EXISTS 结果一致；goods_id 为非空，NOT IN 在本库也能得到同样结果。",
+      "difficulty": "M"
+    },
+    {
+      "id": "Q12",
+      "level": 4,
+      "coverage": [
+        "子查询",
+        "相关子查询"
+      ],
+      "question": "对每个有过库存变动的商品，给出它最近一次变动的时间、类型和变动后数量。",
+      "tables": [
+        "goods",
+        "stock_movement"
+      ],
+      "expected": "8 行（只有发生过变动的商品）；每个商品只保留一行，取 id 或时间最大的那条；不能把全部流水都列出来。",
+      "difficulty": "H"
+    },
+    {
+      "id": "Q13",
+      "level": 5,
+      "coverage": [
+        "日期范围",
+        "分组统计"
+      ],
+      "question": "统计 2026 年 9 月每天的销售单数和实收金额，按日期从早到晚。",
+      "tables": [
+        "sale"
+      ],
+      "expected": "9 行；每天 1 单；实收合计 1043.10；日期转换用 CAST(sold_at AS date)，区间半开写。",
+      "difficulty": "M"
+    },
+    {
+      "id": "Q14",
+      "level": 5,
+      "coverage": [
+        "日期范围",
+        "日期计算"
+      ],
+      "question": "列出已经过期的预订：预订码、手机号、到期时间，以及从到期到现在过了多少天。",
+      "tables": [
+        "reservation"
+      ],
+      "expected": "3 行；天数 = DATEDIFF(day, expires_at, SYSDATETIME())；只校验行数与公式，不写死天数（会随日期增长）。",
+      "difficulty": "M"
+    },
+    {
+      "id": "Q15",
+      "level": 5,
+      "coverage": [
+        "多表连接",
+        "日期范围",
+        "排序"
+      ],
+      "question": "列出 2026 年 9 月创建的预订及其商品明细：预订码、状态、商品名称和数量，按预订码排序。",
+      "tables": [
+        "reservation",
+        "reservation_item",
+        "goods"
+      ],
+      "expected": "8 张预订、10 行明细；日期按 created_at 过滤；预订没有明细时不应凭空补行。",
+      "difficulty": "M"
+    },
+    {
+      "id": "Q16",
+      "level": 5,
+      "difficulty": "H",
+      "coverage": [
+        "净口径",
+        "分摊",
+        "多表连接",
+        "聚合"
+      ],
+      "question": "统计 2026 年 9 月每个商品的净收入（扣除退货退款后的实收），列出商品名称、净销量和净收入，按净收入从高到低。",
+      "tables": [
+        "sale",
+        "sale_item",
+        "goods",
+        "goods_return_item"
+      ],
+      "expected": "7 行；首行 SQL Server 实战 6 件 / 255.39；合计 633.30。把 paid_amount 直接按商品累加会得到 1043.10，是最常见的错法。"
+    },
+    {
+      "id": "Q17",
+      "level": 5,
+      "difficulty": "H",
+      "coverage": [
+        "窗口函数",
+        "累计",
+        "日期范围",
+        "净口径"
+      ],
+      "question": "统计 2026 年 9 月每天的净销量和净收入，并给出从月初到当天的累计净销量与累计净收入，按日期排序。",
+      "tables": [
+        "sale",
+        "sale_item",
+        "goods_return_item"
+      ],
+      "expected": "9 行；末行 15 件 / 633.30；只列有销售的日期，不补零；累计在按日聚合之后做，不能在明细行上直接累加。"
+    },
+    {
+      "id": "Q18",
+      "level": 5,
+      "difficulty": "H",
+      "coverage": [
+        "窗口函数",
+        "日期补齐",
+        "净口径"
+      ],
+      "question": "以 2026-09-27 为截止日，列出当天和前两天的每日净销量、净收入，以及这三天的移动平均（没有销售的日期按 0 计入）。",
+      "tables": [
+        "sale",
+        "sale_item",
+        "goods_return_item"
+      ],
+      "expected": "3 行（09-25、09-26、09-27）；末行三日均值 1.33（保留四位为 1.3333 也算对）/ 50.13 元；09-27 当日为 0 也必须出现在结果里。"
+    },
+    {
+      "id": "Q19",
+      "level": 5,
+      "difficulty": "H",
+      "coverage": [
+        "多表连接",
+        "分组统计",
+        "净额"
+      ],
+      "question": "按会员统计消费情况：手机号、卡等级、销售单数、净消费（实收合计减退款合计），按净消费从高到低。",
+      "tables": [
+        "sale",
+        "member",
+        "goods_return",
+        "goods_return_item"
+      ],
+      "expected": "数值：12312312345 689.70、13900000004 198.00、13900000003 133.00、13900000001 73.30。题目未限定“有消费的会员”，列出全部 7 人（含 3 个 0 消费）也判为正确，但分析时要说明行范围。"
+    },
+    {
+      "id": "Q20",
+      "level": 5,
+      "difficulty": "H",
+      "coverage": [
+        "相关子查询",
+        "对账",
+        "NULL 处理"
+      ],
+      "question": "核对商品账面库存和库存流水：列出每个商品的编号、名称、账面库存、最近一条流水的变动后数量，并标出两者是否一致；没有流水的商品也要列出来。",
+      "tables": [
+        "goods",
+        "stock_movement"
+      ],
+      "expected": "10 行；8 个有流水的商品账面与末条一致；数据库系统概论、拾光便签本没有流水，末条为空；不一致数为 0。"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "Q13",
+  "question": "统计 2026 年 9 月每天的销售单数和实收金额，按日期从早到晚。",
+  "status": "ok",
+  "elapsed_ms": 1193,
+  "usage": {
+    "prompt_tokens": 18673,
+    "completion_tokens": 229,
+    "total_tokens": 18902
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT CAST(s.sold_at AS date) AS 日期, COUNT(*) AS 销售单数, SUM(s.paid_amount) AS 实收金额 FROM dbo.sale s WHERE s.sold_at >= '2026-09-01' AND s.sold_at < DATEADD(day, 1, '2026-09-30') GROUP BY CAST(s.sold_at AS date) ORDER BY CAST(s.sold_at AS date) ASC\",\"tables\":[\"dbo.sale\"],\"conditions\":[\"sale.sold_at 落在 2026-09-01 至 2026-09-30 的闭区间内，用 >= 起始日 AND < 结束日次日 的半开写法\",\"按 CAST(sale.sold_at AS date) 分组，统计每天的销售单数与实收金额\"],\"assumptions\":[\"销售单数按 sale 表行数计，不区分状态（已付/部分退款/已全退均计入）\",\"实收金额直接取 sale.paid_amount 汇总，不再乘折扣率\"]}",
+  "tables": [
+    "dbo.sale"
+  ],
+  "conditions": [
+    "sale.sold_at 落在 2026-09-01 至 2026-09-30 的闭区间内，用 >= 起始日 AND < 结束日次日 的半开写法",
+    "按 CAST(sale.sold_at AS date) 分组，统计每天的销售单数与实收金额"
+  ],
+  "assumptions": [
+    "销售单数按 sale 表行数计，不区分状态（已付/部分退款/已全退均计入）",
+    "实收金额直接取 sale.paid_amount 汇总，不再乘折扣率"
+  ]
+}

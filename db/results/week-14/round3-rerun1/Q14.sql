@@ -1,0 +1,1 @@
+SELECT r.code AS 预订码, r.phone AS 手机号, r.expires_at AS 到期时间, DATEDIFF(day, r.expires_at, SYSDATETIME()) AS 过期天数 FROM dbo.reservation AS r WHERE r.status = N'已过期' ORDER BY r.expires_at ASC, r.id ASC

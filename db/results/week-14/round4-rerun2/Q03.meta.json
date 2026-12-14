@@ -1,0 +1,30 @@
+{
+  "id": "Q03",
+  "question": "看一下商品编号 9（拾光保温杯）的库存变动记录，按时间从新到旧列出：变动时间、类型、变动前数量、变动后数量、经办人姓名和来源单号。",
+  "status": "ok",
+  "elapsed_ms": 1342,
+  "usage": {
+    "prompt_tokens": 18694,
+    "completion_tokens": 338,
+    "total_tokens": 19032
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT sm.changed_at AS 变动时间, sm.change_type AS 类型, sm.stock_before AS 变动前数量, sm.stock_after AS 变动后数量, e.name AS 经办人姓名, CASE WHEN sm.request_id IS NOT NULL THEN pr.no WHEN sm.sale_id IS NOT NULL THEN s.no WHEN sm.return_item_id IS NOT NULL THEN gr.no ELSE NULL END AS 来源单号 FROM dbo.stock_movement sm LEFT JOIN dbo.employee e ON e.phone = sm.changed_by LEFT JOIN dbo.purchase_request pr ON pr.id = sm.request_id LEFT JOIN dbo.sale s ON s.id = sm.sale_id LEFT JOIN dbo.goods_return_item gri ON gri.id = sm.return_item_id LEFT JOIN dbo.goods_return gr ON gr.id = gri.return_id WHERE sm.goods_id = 9 ORDER BY sm.changed_at DESC, sm.id DESC\",\"tables\":[\"dbo.stock_movement\",\"dbo.employee\",\"dbo.purchase_request\",\"dbo.sale\",\"dbo.goods_return_item\",\"dbo.goods_return\"],\"conditions\":[\"筛选 stock_movement.goods_id = 9\",\"经办人按 stock_movement.changed_by = employee.phone 关联\",\"来源单号按变动类型分别取采购单号、销售单号或退货单号\",\"按 changed_at 降序、id 降序排列\"],\"assumptions\":[\"来源单号按变动类型取对应单据：购入取采购单号，卖出取销售单号，退货取退货单号，损坏无来源单号\"]}",
+  "tables": [
+    "dbo.stock_movement",
+    "dbo.employee",
+    "dbo.purchase_request",
+    "dbo.sale",
+    "dbo.goods_return_item",
+    "dbo.goods_return"
+  ],
+  "conditions": [
+    "筛选 stock_movement.goods_id = 9",
+    "经办人按 stock_movement.changed_by = employee.phone 关联",
+    "来源单号按变动类型分别取采购单号、销售单号或退货单号",
+    "按 changed_at 降序、id 降序排列"
+  ],
+  "assumptions": [
+    "来源单号按变动类型取对应单据：购入取采购单号，卖出取销售单号，退货取退货单号，损坏无来源单号"
+  ]
+}

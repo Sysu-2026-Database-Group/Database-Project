@@ -1,0 +1,1 @@
+SELECT g.id AS 商品编号, g.name AS 商品名称, g.category AS 类别, CAST(g.price AS decimal(19,2)) AS 售价, CAST(g.stock_total - g.reserved_qty AS int) AS 可售数量 FROM dbo.goods g WHERE g.on_shelf = 1 AND (g.stock_total - g.reserved_qty) > 0 ORDER BY g.id

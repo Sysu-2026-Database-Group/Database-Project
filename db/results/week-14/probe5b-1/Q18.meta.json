@@ -1,0 +1,30 @@
+{
+  "id": "Q18",
+  "question": "以 2026-09-27 为截止日，列出当天和前两天的每日净销量、净收入，以及这三天的移动平均（没有销售的日期按 0 计入）。",
+  "status": "ok",
+  "elapsed_ms": 3200,
+  "usage": {
+    "prompt_tokens": 18990,
+    "completion_tokens": 804,
+    "total_tokens": 19794
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"WITH d AS (SELECT CAST('2026-09-25' AS date) AS dt UNION ALL SELECT CAST('2026-09-26' AS date) UNION ALL SELECT CAST('2026-09-27' AS date)), sale_line AS (SELECT s.id AS sale_id, s.sold_at, s.paid_amount, s.subtotal_amount, si.id AS sale_item_id, si.quantity, si.unit_price, CAST(si.quantity AS decimal(19,4)) * si.unit_price AS line_amount FROM dbo.sale s JOIN dbo.sale_item si ON si.sale_id = s.id), line_net AS (SELECT sl.sale_id, sl.sold_at, sl.sale_item_id, sl.quantity, sl.line_amount, sl.paid_amount, sl.subtotal_amount, ISNULL(r.return_qty, 0) AS return_qty, ISNULL(r.refund_amount, 0) AS refund_amount FROM sale_line sl LEFT JOIN (SELECT gri.sale_item_id, SUM(gri.quantity) AS return_qty, SUM(gri.refund_amount) AS refund_amount FROM dbo.goods_return_item gri JOIN dbo.goods_return gr ON gr.id = gri.return_id GROUP BY gri.sale_item_id) r ON r.sale_item_id = sl.sale_item_id), daily AS (SELECT CAST(sold_at AS date) AS dt, SUM(CAST(quantity AS decimal(19,4)) - CAST(return_qty AS decimal(19,4))) AS net_qty, SUM(CASE WHEN line_amount = 0 THEN 0 ELSE paid_amount * line_amount / NULLIF(subtotal_amount, 0) END - refund_amount) AS net_revenue FROM line_net GROUP BY CAST(sold_at AS date)), filled AS (SELECT d.dt, ISNULL(daily.net_qty, 0) AS net_qty, ISNULL(daily.net_revenue, 0) AS net_revenue FROM d LEFT JOIN daily ON daily.dt = d.dt) SELECT dt AS 日期, CAST(net_qty AS decimal(19,4)) AS 净销量, CAST(ROUND(net_revenue, 2) AS decimal(19,2)) AS 净收入, CAST(ROUND(AVG(CAST(net_qty AS decimal(19,4))) OVER (ORDER BY dt ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 4) AS decimal(19,4)) AS 净销量移动平均, CAST(ROUND(AVG(net_revenue) OVER (ORDER BY dt ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS decimal(19,2)) AS 净收入移动平均 FROM filled ORDER BY dt\",\"tables\":[\"dbo.sale\",\"dbo.sale_item\",\"dbo.goods_return\",\"dbo.goods_return_item\"],\"conditions\":[\"统计区间为 2026-09-25 至 2026-09-27（含首尾），按 sale.sold_at 的日期归集\",\"sale_item.sale_id = sale.id；goods_return_item.sale_item_id = sale_item.id；goods_return.id = goods_return_item.return_id\",\"退货按原销售归集，不按退货时间归集\",\"无销售日期以 0 补齐，移动平均按当前日及前两日共三天计算\"],\"assumptions\":[\"净销量 = 销售数量 - 退货数量，按商品明细汇总后计算\",\"净收入 = 按原价占比分摊到该行的实收 - 该行退款；整单实收按 sale_item.quantity * unit_price 占 sale.subtotal_amount 的比例分摊\",\"移动平均为三天窗口内每日值的算术平均，窗口不足三天时按已有天数计算\"]}",
+  "tables": [
+    "dbo.sale",
+    "dbo.sale_item",
+    "dbo.goods_return",
+    "dbo.goods_return_item"
+  ],
+  "conditions": [
+    "统计区间为 2026-09-25 至 2026-09-27（含首尾），按 sale.sold_at 的日期归集",
+    "sale_item.sale_id = sale.id；goods_return_item.sale_item_id = sale_item.id；goods_return.id = goods_return_item.return_id",
+    "退货按原销售归集，不按退货时间归集",
+    "无销售日期以 0 补齐，移动平均按当前日及前两日共三天计算"
+  ],
+  "assumptions": [
+    "净销量 = 销售数量 - 退货数量，按商品明细汇总后计算",
+    "净收入 = 按原价占比分摊到该行的实收 - 该行退款；整单实收按 sale_item.quantity * unit_price 占 sale.subtotal_amount 的比例分摊",
+    "移动平均为三天窗口内每日值的算术平均，窗口不足三天时按已有天数计算"
+  ]
+}

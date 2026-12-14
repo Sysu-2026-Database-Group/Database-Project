@@ -1,0 +1,1 @@
+SELECT g.id AS 商品编号, g.name AS 商品名称 FROM dbo.goods AS g WHERE NOT EXISTS (SELECT 1 FROM dbo.sale_item AS si WHERE si.goods_id = g.id)

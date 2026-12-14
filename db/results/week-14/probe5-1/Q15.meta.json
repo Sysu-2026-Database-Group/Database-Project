@@ -1,0 +1,28 @@
+{
+  "id": "Q15",
+  "question": "列出 2026 年 9 月创建的预订及其商品明细：预订码、状态、商品名称和数量，按预订码排序。",
+  "status": "ok",
+  "elapsed_ms": 1405,
+  "usage": {
+    "prompt_tokens": 18919,
+    "completion_tokens": 239,
+    "total_tokens": 19158
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT r.code AS 预订码, r.status AS 状态, g.name AS 商品名称, ri.quantity AS 数量 FROM dbo.reservation r JOIN dbo.reservation_item ri ON ri.reservation_id = r.id JOIN dbo.goods g ON g.id = ri.goods_id WHERE r.created_at >= '2026-09-01' AND r.created_at < DATEADD(day, 1, '2026-09-30') ORDER BY r.code, ri.id\",\"tables\":[\"dbo.reservation\",\"dbo.reservation_item\",\"dbo.goods\"],\"conditions\":[\"预订创建时间 created_at 落在 2026-09-01 至 2026-09-30 当天结束（半开区间）\",\"reservation_item.reservation_id = reservation.id\",\"reservation_item.goods_id = goods.id\",\"按预订码 code 排序，同码内按明细 id 兜底\"],\"assumptions\":[\"“2026 年 9 月创建”按 reservation.created_at 判断，不按状态或到期时间\",\"每条预订明细一行，商品名称取 goods.name\"]}",
+  "tables": [
+    "dbo.reservation",
+    "dbo.reservation_item",
+    "dbo.goods"
+  ],
+  "conditions": [
+    "预订创建时间 created_at 落在 2026-09-01 至 2026-09-30 当天结束（半开区间）",
+    "reservation_item.reservation_id = reservation.id",
+    "reservation_item.goods_id = goods.id",
+    "按预订码 code 排序，同码内按明细 id 兜底"
+  ],
+  "assumptions": [
+    "“2026 年 9 月创建”按 reservation.created_at 判断，不按状态或到期时间",
+    "每条预订明细一行，商品名称取 goods.name"
+  ]
+}

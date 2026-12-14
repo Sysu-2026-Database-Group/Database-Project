@@ -1,0 +1,23 @@
+{
+  "id": "Q08",
+  "question": "统计各类会员卡有多少会员，以及这些会员的平均积分余额。",
+  "status": "ok",
+  "elapsed_ms": 844,
+  "usage": {
+    "prompt_tokens": 19076,
+    "completion_tokens": 139,
+    "total_tokens": 19215
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT m.card_level AS 卡档位, COUNT(*) AS 会员数, CAST(AVG(CAST(m.points_balance AS decimal(19,4))) AS decimal(19,2)) AS 平均积分余额 FROM dbo.member m GROUP BY m.card_level ORDER BY m.card_level\",\"tables\":[\"dbo.member\"],\"conditions\":[\"统计 dbo.member 全表，按 card_level 分组，不加其他筛选\"],\"assumptions\":[\"会员数按 member 表一行一位会员计数\",\"平均积分余额取 points_balance 的算术平均，先转 decimal 再求平均，最终保留两位小数\"]}",
+  "tables": [
+    "dbo.member"
+  ],
+  "conditions": [
+    "统计 dbo.member 全表，按 card_level 分组，不加其他筛选"
+  ],
+  "assumptions": [
+    "会员数按 member 表一行一位会员计数",
+    "平均积分余额取 points_balance 的算术平均，先转 decimal 再求平均，最终保留两位小数"
+  ]
+}

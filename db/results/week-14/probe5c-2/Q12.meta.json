@@ -1,0 +1,27 @@
+{
+  "id": "Q12",
+  "question": "对每个有过库存变动的商品，给出它最近一次变动的时间、类型和变动后数量。",
+  "status": "ok",
+  "elapsed_ms": 1301,
+  "usage": {
+    "prompt_tokens": 19035,
+    "completion_tokens": 257,
+    "total_tokens": 19292
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"WITH ranked AS (SELECT sm.goods_id, sm.changed_at, sm.change_type, sm.stock_after, ROW_NUMBER() OVER (PARTITION BY sm.goods_id ORDER BY sm.changed_at DESC, sm.id DESC) AS rn FROM dbo.stock_movement sm) SELECT g.id AS 商品编号, g.name AS 商品名称, r.changed_at AS 最近变动时间, r.change_type AS 变动类型, r.stock_after AS 变动后数量 FROM ranked r JOIN dbo.goods g ON g.id = r.goods_id WHERE r.rn = 1 ORDER BY r.changed_at DESC, g.id ASC\",\"tables\":[\"dbo.stock_movement\",\"dbo.goods\"],\"conditions\":[\"按 goods_id 分组，取每个商品最近一次库存变动\",\"排序依据 changed_at DESC，同一时刻用 id DESC 兜底\",\"只保留 rn = 1 的记录\",\"通过 goods_id = goods.id 关联商品名称\"],\"assumptions\":[\"“有过库存变动的商品”指在 stock_movement 中至少有一条记录的商品\",\"“最近一次”按 changed_at 最大判定，同一时刻取 id 最大的一条\"]}",
+  "tables": [
+    "dbo.stock_movement",
+    "dbo.goods"
+  ],
+  "conditions": [
+    "按 goods_id 分组，取每个商品最近一次库存变动",
+    "排序依据 changed_at DESC，同一时刻用 id DESC 兜底",
+    "只保留 rn = 1 的记录",
+    "通过 goods_id = goods.id 关联商品名称"
+  ],
+  "assumptions": [
+    "“有过库存变动的商品”指在 stock_movement 中至少有一条记录的商品",
+    "“最近一次”按 changed_at 最大判定，同一时刻取 id 最大的一条"
+  ]
+}

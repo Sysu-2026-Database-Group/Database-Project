@@ -1,0 +1,28 @@
+{
+  "id": "Q06",
+  "question": "按供应商统计已经审批或已经收货的采购单：供应商名称、采购单数、采购金额合计，按金额从高到低。",
+  "status": "ok",
+  "elapsed_ms": 1926,
+  "usage": {
+    "prompt_tokens": 19044,
+    "completion_tokens": 248,
+    "total_tokens": 19292
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT s.name AS 供应商名称, COUNT(DISTINCT pr.id) AS 采购单数, SUM(pri.request_qty * pri.unit_cost) AS 采购金额合计 FROM dbo.purchase_request pr JOIN dbo.supplier s ON s.id = pr.supplier_id JOIN dbo.purchase_request_item pri ON pri.request_id = pr.id WHERE pr.status IN (N'已审批', N'已收货') GROUP BY s.id, s.name ORDER BY SUM(pri.request_qty * pri.unit_cost) DESC, s.id ASC\",\"tables\":[\"dbo.purchase_request\",\"dbo.purchase_request_item\",\"dbo.supplier\"],\"conditions\":[\"采购单状态为已审批或已收货（pr.status IN (N'已审批', N'已收货')）\",\"采购单头按 supplier_id 连接供应商\",\"采购单明细按 request_id 连接采购单头\",\"按供应商分组，金额降序，供应商 id 兜底排序\"],\"assumptions\":[\"采购金额按明细的申请数量 × 该批进价汇总（request_qty * unit_cost）\",\"采购单数按采购单头去重计数\"]}",
+  "tables": [
+    "dbo.purchase_request",
+    "dbo.purchase_request_item",
+    "dbo.supplier"
+  ],
+  "conditions": [
+    "采购单状态为已审批或已收货（pr.status IN (N'已审批', N'已收货')）",
+    "采购单头按 supplier_id 连接供应商",
+    "采购单明细按 request_id 连接采购单头",
+    "按供应商分组，金额降序，供应商 id 兜底排序"
+  ],
+  "assumptions": [
+    "采购金额按明细的申请数量 × 该批进价汇总（request_qty * unit_cost）",
+    "采购单数按采购单头去重计数"
+  ]
+}

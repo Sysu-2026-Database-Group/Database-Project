@@ -1,0 +1,31 @@
+{
+  "id": "Q05",
+  "question": "列出所有退货记录：退货单号、对应的原销售单号、退回的商品、数量、退款金额和经办人。",
+  "status": "ok",
+  "elapsed_ms": 1291,
+  "usage": {
+    "prompt_tokens": 18405,
+    "completion_tokens": 281,
+    "total_tokens": 18686
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\": \"SELECT gr.no AS 退货单号, s.no AS 原销售单号, g.name AS 商品, gri.quantity AS 数量, gri.refund_amount AS 退款金额, e.name AS 经办人 FROM dbo.goods_return AS gr JOIN dbo.sale AS s ON s.id = gr.sale_id JOIN dbo.goods_return_item AS gri ON gri.return_id = gr.id JOIN dbo.sale_item AS si ON si.id = gri.sale_item_id JOIN dbo.goods AS g ON g.id = si.goods_id JOIN dbo.employee AS e ON e.phone = gr.handled_by ORDER BY gr.id, gri.id\", \"tables\": [\"dbo.goods_return\", \"dbo.sale\", \"dbo.goods_return_item\", \"dbo.sale_item\", \"dbo.goods\", \"dbo.employee\"], \"conditions\": [\"退货单头通过 sale_id 关联原销售单\", \"退货明细通过 return_id 关联退货单头，通过 sale_item_id 关联原销售明细\", \"商品名称取自原销售明细的 goods_id\", \"经办人取退货单头的 handled_by\", \"不加日期筛选，列出全部退货记录\"], \"assumptions\": [\"一条退货明细一行，同一退货单有多行时按退货单 id、明细 id 排序\"]}",
+  "tables": [
+    "dbo.goods_return",
+    "dbo.sale",
+    "dbo.goods_return_item",
+    "dbo.sale_item",
+    "dbo.goods",
+    "dbo.employee"
+  ],
+  "conditions": [
+    "退货单头通过 sale_id 关联原销售单",
+    "退货明细通过 return_id 关联退货单头，通过 sale_item_id 关联原销售明细",
+    "商品名称取自原销售明细的 goods_id",
+    "经办人取退货单头的 handled_by",
+    "不加日期筛选，列出全部退货记录"
+  ],
+  "assumptions": [
+    "一条退货明细一行，同一退货单有多行时按退货单 id、明细 id 排序"
+  ]
+}

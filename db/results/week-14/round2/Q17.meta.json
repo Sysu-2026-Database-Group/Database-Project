@@ -1,0 +1,31 @@
+{
+  "id": "Q17",
+  "question": "统计 2026 年 9 月每天的净销量和净收入，并给出从月初到当天的累计净销量与累计净收入，按日期排序。",
+  "status": "ok",
+  "elapsed_ms": 2810,
+  "usage": {
+    "prompt_tokens": 18415,
+    "completion_tokens": 752,
+    "total_tokens": 19167
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"WITH sale_daily AS (SELECT CAST(s.sold_at AS date) AS 日期, SUM(CAST(si.quantity AS decimal(19,4))) AS 销售数量, SUM(CAST(si.quantity AS decimal(19,4)) * si.unit_price * s.paid_amount / NULLIF(s.subtotal_amount, 0)) AS 分摊实收 FROM dbo.sale s JOIN dbo.sale_item si ON si.sale_id = s.id WHERE s.sold_at >= '2026-09-01' AND s.sold_at < DATEADD(day, 1, '2026-09-30') GROUP BY CAST(s.sold_at AS date)), return_daily AS (SELECT CAST(s.sold_at AS date) AS 日期, SUM(CAST(gri.quantity AS decimal(19,4))) AS 退货数量, SUM(gri.refund_amount) AS 退款额 FROM dbo.goods_return gr JOIN dbo.goods_return_item gri ON gri.return_id = gr.id JOIN dbo.sale s ON s.id = gr.sale_id WHERE s.sold_at >= '2026-09-01' AND s.sold_at < DATEADD(day, 1, '2026-09-30') GROUP BY CAST(s.sold_at AS date)), daily AS (SELECT COALESCE(sd.日期, rd.日期) AS 日期, COALESCE(sd.销售数量, 0) - COALESCE(rd.退货数量, 0) AS 净销量, COALESCE(sd.分摊实收, 0) - COALESCE(rd.退款额, 0) AS 净收入 FROM sale_daily sd FULL OUTER JOIN return_daily rd ON rd.日期 = sd.日期) SELECT 日期, CAST(净销量 AS decimal(19,4)) AS 净销量, CAST(净收入 AS decimal(10,2)) AS 净收入, CAST(SUM(净销量) OVER (ORDER BY 日期 ROWS UNBOUNDED PRECEDING) AS decimal(19,4)) AS 累计净销量, CAST(SUM(净收入) OVER (ORDER BY 日期 ROWS UNBOUNDED PRECEDING) AS decimal(10,2)) AS 累计净收入 FROM daily ORDER BY 日期\",\"tables\":[\"dbo.sale\",\"dbo.sale_item\",\"dbo.goods_return\",\"dbo.goods_return_item\"],\"conditions\":[\"销售按 sale.sold_at 落在 2026-09-01 至 2026-09-30（半开区间，含 9 月 30 日当天）筛选\",\"退货按原销售单 sale.sold_at 归集到原销售日期，不按退货时间归集\",\"sale_item 通过 sale_id 连接 sale；goods_return_item 通过 return_id 连接 goods_return，再通过 goods_return.sale_id 连接 sale\",\"按日期分组，日期升序排序\"],\"assumptions\":[\"净销量 = 销售数量 - 退货数量，按商品汇总后计算，这里按日汇总\",\"净收入 = 按原价占比分摊到该行的实收 - 该行退款；分摊实收 = 行原价金额 × 整单实收 ÷ 整单原价小计\",\"退货按原销售归集，晚于统计区间的退货仍冲减原销售所在区间\",\"只统计 2026 年 9 月有销售或退货的日期，无业务日期不补零\"]}",
+  "tables": [
+    "dbo.sale",
+    "dbo.sale_item",
+    "dbo.goods_return",
+    "dbo.goods_return_item"
+  ],
+  "conditions": [
+    "销售按 sale.sold_at 落在 2026-09-01 至 2026-09-30（半开区间，含 9 月 30 日当天）筛选",
+    "退货按原销售单 sale.sold_at 归集到原销售日期，不按退货时间归集",
+    "sale_item 通过 sale_id 连接 sale；goods_return_item 通过 return_id 连接 goods_return，再通过 goods_return.sale_id 连接 sale",
+    "按日期分组，日期升序排序"
+  ],
+  "assumptions": [
+    "净销量 = 销售数量 - 退货数量，按商品汇总后计算，这里按日汇总",
+    "净收入 = 按原价占比分摊到该行的实收 - 该行退款；分摊实收 = 行原价金额 × 整单实收 ÷ 整单原价小计",
+    "退货按原销售归集，晚于统计区间的退货仍冲减原销售所在区间",
+    "只统计 2026 年 9 月有销售或退货的日期，无业务日期不补零"
+  ]
+}

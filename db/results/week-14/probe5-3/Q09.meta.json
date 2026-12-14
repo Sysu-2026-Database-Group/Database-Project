@@ -1,0 +1,24 @@
+{
+  "id": "Q09",
+  "question": "按事由汇总资金流水：事由、笔数、收入合计、支出合计，以及该事由的净额。",
+  "status": "ok",
+  "elapsed_ms": 734,
+  "usage": {
+    "prompt_tokens": 18915,
+    "completion_tokens": 186,
+    "total_tokens": 19101
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT reason_type AS 事由, COUNT(*) AS 笔数, SUM(CASE WHEN direction = N'收' THEN amount ELSE 0 END) AS 收入合计, SUM(CASE WHEN direction = N'付' THEN amount ELSE 0 END) AS 支出合计, SUM(CASE WHEN direction = N'收' THEN amount ELSE -amount END) AS 净额 FROM dbo.fund_flow GROUP BY reason_type ORDER BY reason_type\",\"tables\":[\"dbo.fund_flow\"],\"conditions\":[\"统计整张 fund_flow 表，不加时间或状态筛选\",\"按 reason_type 分组\",\"direction 为 N'收' 计入收入合计，为 N'付' 计入支出合计\"],\"assumptions\":[\"净额 = 收入合计 - 支出合计，即按 direction 对 amount 取正负后求和\"]}",
+  "tables": [
+    "dbo.fund_flow"
+  ],
+  "conditions": [
+    "统计整张 fund_flow 表，不加时间或状态筛选",
+    "按 reason_type 分组",
+    "direction 为 N'收' 计入收入合计，为 N'付' 计入支出合计"
+  ],
+  "assumptions": [
+    "净额 = 收入合计 - 支出合计，即按 direction 对 amount 取正负后求和"
+  ]
+}

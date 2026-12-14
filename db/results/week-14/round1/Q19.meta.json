@@ -1,0 +1,29 @@
+{
+  "id": "Q19",
+  "question": "按会员统计消费情况：手机号、卡等级、销售单数、净消费（实收合计减退款合计），按净消费从高到低。",
+  "status": "ok",
+  "elapsed_ms": 1352,
+  "usage": {
+    "prompt_tokens": 17941,
+    "completion_tokens": 304,
+    "total_tokens": 18245
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\": \"SELECT m.phone AS 手机号, m.card_level AS 卡等级, COUNT(DISTINCT s.id) AS 销售单数, CAST(ISNULL(SUM(s.paid_amount), 0) - ISNULL((SELECT SUM(gr.refund_amount) FROM dbo.goods_return gr JOIN dbo.sale s2 ON s2.id = gr.sale_id WHERE s2.member_phone = m.phone), 0) AS decimal(10,2)) AS 净消费 FROM dbo.member m LEFT JOIN dbo.sale s ON s.member_phone = m.phone GROUP BY m.phone, m.card_level ORDER BY 净消费 DESC\", \"tables\": [\"dbo.member\", \"dbo.sale\", \"dbo.goods_return\"], \"conditions\": [\"以 member 为主表，按 member.phone 左连接 sale.member_phone\", \"销售单数按 sale.id 去重计数\", \"退款按 goods_return.sale_id 关联原销售单，再按原销售单的 member_phone 归集到会员\", \"不限定日期区间，统计全部历史\"], \"assumptions\": [\"净消费 = 该会员所有销售单实收合计 - 这些销售单对应的退款合计\", \"退款按原销售归集，不按退货时间归集\", \"没有销售记录的会员也列出，销售单数为 0、净消费为 0\"]}",
+  "tables": [
+    "dbo.member",
+    "dbo.sale",
+    "dbo.goods_return"
+  ],
+  "conditions": [
+    "以 member 为主表，按 member.phone 左连接 sale.member_phone",
+    "销售单数按 sale.id 去重计数",
+    "退款按 goods_return.sale_id 关联原销售单，再按原销售单的 member_phone 归集到会员",
+    "不限定日期区间，统计全部历史"
+  ],
+  "assumptions": [
+    "净消费 = 该会员所有销售单实收合计 - 这些销售单对应的退款合计",
+    "退款按原销售归集，不按退货时间归集",
+    "没有销售记录的会员也列出，销售单数为 0、净消费为 0"
+  ]
+}

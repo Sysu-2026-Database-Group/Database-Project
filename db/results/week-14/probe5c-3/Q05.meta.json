@@ -1,0 +1,33 @@
+{
+  "id": "Q05",
+  "question": "列出所有退货记录：退货单号、对应的原销售单号、退回的商品、数量、退款金额和经办人。",
+  "status": "ok",
+  "elapsed_ms": 2086,
+  "usage": {
+    "prompt_tokens": 19040,
+    "completion_tokens": 314,
+    "total_tokens": 19354
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT gr.no AS 退货单号, s.no AS 原销售单号, g.name AS 商品, gri.quantity AS 数量, gri.refund_amount AS 退款金额, e.name AS 经办人 FROM dbo.goods_return gr JOIN dbo.sale s ON s.id = gr.sale_id JOIN dbo.goods_return_item gri ON gri.return_id = gr.id JOIN dbo.sale_item si ON si.id = gri.sale_item_id JOIN dbo.goods g ON g.id = si.goods_id JOIN dbo.employee e ON e.phone = gr.handled_by ORDER BY gr.id, gri.id\",\"tables\":[\"dbo.goods_return\",\"dbo.sale\",\"dbo.goods_return_item\",\"dbo.sale_item\",\"dbo.goods\",\"dbo.employee\"],\"conditions\":[\"退货单头 goods_return 按 sale_id 连原销售单 sale\",\"退货明细 goods_return_item 按 return_id 连退货单头\",\"退货明细按 sale_item_id 连原销售明细 sale_item，再按 goods_id 连商品 goods 取商品名\",\"经办人按 goods_return.handled_by 连 employee.phone\",\"不设日期或状态筛选，列出全部退货记录\"],\"assumptions\":[\"“退回的商品”取商品名称 goods.name\",\"“经办人”取退货单受理人 goods_return.handled_by 对应的员工姓名\",\"一条退货明细一行，按退货单 id、明细 id 排序保证稳定\"]}",
+  "tables": [
+    "dbo.goods_return",
+    "dbo.sale",
+    "dbo.goods_return_item",
+    "dbo.sale_item",
+    "dbo.goods",
+    "dbo.employee"
+  ],
+  "conditions": [
+    "退货单头 goods_return 按 sale_id 连原销售单 sale",
+    "退货明细 goods_return_item 按 return_id 连退货单头",
+    "退货明细按 sale_item_id 连原销售明细 sale_item，再按 goods_id 连商品 goods 取商品名",
+    "经办人按 goods_return.handled_by 连 employee.phone",
+    "不设日期或状态筛选，列出全部退货记录"
+  ],
+  "assumptions": [
+    "“退回的商品”取商品名称 goods.name",
+    "“经办人”取退货单受理人 goods_return.handled_by 对应的员工姓名",
+    "一条退货明细一行，按退货单 id、明细 id 排序保证稳定"
+  ]
+}

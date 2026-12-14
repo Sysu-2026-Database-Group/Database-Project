@@ -1,0 +1,1 @@
+SELECT TOP (5) g.id AS 商品编号, g.name AS 商品名称, g.price AS 售价, (g.stock_total - g.reserved_qty) AS 可售数量 FROM dbo.goods g WHERE g.on_shelf = 1 ORDER BY (g.stock_total - g.reserved_qty) ASC, g.id ASC

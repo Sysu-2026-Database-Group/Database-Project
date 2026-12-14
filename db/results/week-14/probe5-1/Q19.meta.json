@@ -1,0 +1,30 @@
+{
+  "id": "Q19",
+  "question": "按会员统计消费情况：手机号、卡等级、销售单数、净消费（实收合计减退款合计），按净消费从高到低。",
+  "status": "ok",
+  "elapsed_ms": 1446,
+  "usage": {
+    "prompt_tokens": 18922,
+    "completion_tokens": 373,
+    "total_tokens": 19295
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"WITH sale_agg AS (SELECT s.member_phone, COUNT(DISTINCT s.id) AS sale_count, SUM(s.paid_amount) AS paid_total FROM dbo.sale s WHERE s.member_phone IS NOT NULL GROUP BY s.member_phone), refund_agg AS (SELECT s.member_phone, SUM(gr.refund_amount) AS refund_total FROM dbo.goods_return gr JOIN dbo.sale s ON s.id = gr.sale_id WHERE s.member_phone IS NOT NULL GROUP BY s.member_phone) SELECT m.phone AS 手机号, m.card_level AS 卡等级, ISNULL(sa.sale_count, 0) AS 销售单数, CAST(ISNULL(sa.paid_total, 0) - ISNULL(ra.refund_total, 0) AS decimal(10,2)) AS 净消费 FROM dbo.member m LEFT JOIN sale_agg sa ON sa.member_phone = m.phone LEFT JOIN refund_agg ra ON ra.member_phone = m.phone ORDER BY 净消费 DESC, m.phone ASC\",\"tables\":[\"dbo.member\",\"dbo.sale\",\"dbo.goods_return\"],\"conditions\":[\"按 sale.member_phone 关联会员，仅统计挂会员的销售单\",\"销售单数按 sale.id 去重计数\",\"退款按 goods_return.sale_id 归集到原销售单的会员\",\"净消费 = 实收合计 - 退款合计\",\"按净消费降序，手机号升序兜底\"],\"assumptions\":[\"卡等级取会员当前 card_level\",\"未发生销售或退款的会员按 0 计\",\"退款按原销售单归集，不按退货时间归集\"]}",
+  "tables": [
+    "dbo.member",
+    "dbo.sale",
+    "dbo.goods_return"
+  ],
+  "conditions": [
+    "按 sale.member_phone 关联会员，仅统计挂会员的销售单",
+    "销售单数按 sale.id 去重计数",
+    "退款按 goods_return.sale_id 归集到原销售单的会员",
+    "净消费 = 实收合计 - 退款合计",
+    "按净消费降序，手机号升序兜底"
+  ],
+  "assumptions": [
+    "卡等级取会员当前 card_level",
+    "未发生销售或退款的会员按 0 计",
+    "退款按原销售单归集，不按退货时间归集"
+  ]
+}

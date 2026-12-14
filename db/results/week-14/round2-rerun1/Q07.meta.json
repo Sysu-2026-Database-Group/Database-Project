@@ -1,0 +1,28 @@
+{
+  "id": "Q07",
+  "question": "统计 2026 年 9 月每个商品的销售情况：商品名称、卖出件数、按成交单价计算的原价金额合计，按金额从高到低排。",
+  "status": "ok",
+  "elapsed_ms": 1458,
+  "usage": {
+    "prompt_tokens": 18418,
+    "completion_tokens": 282,
+    "total_tokens": 18700
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT g.name AS 商品名称, SUM(si.quantity) AS 卖出件数, SUM(CAST(si.quantity AS decimal(19,4)) * si.unit_price) AS 原价金额合计 FROM dbo.sale_item AS si JOIN dbo.sale AS s ON s.id = si.sale_id JOIN dbo.goods AS g ON g.id = si.goods_id WHERE s.sold_at >= '2026-09-01' AND s.sold_at < DATEADD(day, 1, '2026-09-30') GROUP BY g.id, g.name ORDER BY 原价金额合计 DESC, g.id ASC\",\"tables\":[\"dbo.sale_item\",\"dbo.sale\",\"dbo.goods\"],\"conditions\":[\"sale_item.sale_id = sale.id\",\"sale_item.goods_id = goods.id\",\"sale.sold_at 在 2026-09-01 至 2026-09-30 之间（半开区间，含 9 月 30 日当天）\"],\"assumptions\":[\"按成交单价快照 sale_item.unit_price 计算原价金额，不使用折扣后实付金额\",\"卖出件数按 sale_item.quantity 汇总，不扣减退货数量\",\"按商品分组，商品名称取 goods.name\"]}",
+  "tables": [
+    "dbo.sale_item",
+    "dbo.sale",
+    "dbo.goods"
+  ],
+  "conditions": [
+    "sale_item.sale_id = sale.id",
+    "sale_item.goods_id = goods.id",
+    "sale.sold_at 在 2026-09-01 至 2026-09-30 之间（半开区间，含 9 月 30 日当天）"
+  ],
+  "assumptions": [
+    "按成交单价快照 sale_item.unit_price 计算原价金额，不使用折扣后实付金额",
+    "卖出件数按 sale_item.quantity 汇总，不扣减退货数量",
+    "按商品分组，商品名称取 goods.name"
+  ]
+}

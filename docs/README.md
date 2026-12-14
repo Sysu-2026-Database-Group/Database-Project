@@ -4,6 +4,7 @@
 
 | 想了解什么 | 维护位置 |
 |---|---|
+| 第 14 周自然语言转 SQL | [任务说明](tasks/task-week-14.md) · [输入与模板](../db/week-14/README.md) · [结果与证据](../db/results/week-14/README.md) · [结果文档](reports/report-week-14.md) |
 | 第 13 周并发控制 | [任务说明](tasks/task-week-13.md) · [实验重放](../db/week-13/README.md) · [实现与验收记录](../db/results/week-13/README.md) · [协作记录](ai-usage-log.md#第-13-周-并发控制2026-12-02) |
 | 第 12 周递归查询与业务事务 | [任务说明](tasks/task-week-12.md) · [实验报告](reports/report-week-12.md) · [实现与验收记录](../db/results/week-12/README.md) |
 | 第 10 周存储过程与函数 | [任务说明](tasks/task-week-10.md) · [基线与调用链](reviews/review-week-10-baseline.md) · [交付清单与验收](../db/results/week-10/README.md) |

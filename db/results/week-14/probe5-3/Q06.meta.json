@@ -1,0 +1,28 @@
+{
+  "id": "Q06",
+  "question": "按供应商统计已经审批或已经收货的采购单：供应商名称、采购单数、采购金额合计，按金额从高到低。",
+  "status": "ok",
+  "elapsed_ms": 1191,
+  "usage": {
+    "prompt_tokens": 18918,
+    "completion_tokens": 249,
+    "total_tokens": 19167
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT s.name AS 供应商名称, COUNT(DISTINCT pr.id) AS 采购单数, SUM(pri.request_qty * pri.unit_cost) AS 采购金额合计 FROM dbo.purchase_request pr JOIN dbo.supplier s ON s.id = pr.supplier_id JOIN dbo.purchase_request_item pri ON pri.request_id = pr.id WHERE pr.status IN (N'已审批', N'已收货') GROUP BY s.id, s.name ORDER BY SUM(pri.request_qty * pri.unit_cost) DESC, s.id ASC\",\"tables\":[\"dbo.purchase_request\",\"dbo.purchase_request_item\",\"dbo.supplier\"],\"conditions\":[\"采购单状态为 已审批 或 已收货（走 purchase_request.status 列）\",\"purchase_request.supplier_id = supplier.id\",\"purchase_request_item.request_id = purchase_request.id\",\"按供应商分组，金额按明细 request_qty * unit_cost 汇总\"],\"assumptions\":[\"采购金额按采购单明细的申请数量 × 批次进价计算\",\"采购单数用 COUNT(DISTINCT purchase_request.id) 统计，避免明细行数被重复计数\"]}",
+  "tables": [
+    "dbo.purchase_request",
+    "dbo.purchase_request_item",
+    "dbo.supplier"
+  ],
+  "conditions": [
+    "采购单状态为 已审批 或 已收货（走 purchase_request.status 列）",
+    "purchase_request.supplier_id = supplier.id",
+    "purchase_request_item.request_id = purchase_request.id",
+    "按供应商分组，金额按明细 request_qty * unit_cost 汇总"
+  ],
+  "assumptions": [
+    "采购金额按采购单明细的申请数量 × 批次进价计算",
+    "采购单数用 COUNT(DISTINCT purchase_request.id) 统计，避免明细行数被重复计数"
+  ]
+}

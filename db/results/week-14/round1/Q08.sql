@@ -1,0 +1,1 @@
+SELECT card_level AS 卡档位, COUNT(*) AS 会员数, AVG(CAST(points_balance AS decimal(10,2))) AS 平均积分余额 FROM dbo.member GROUP BY card_level
