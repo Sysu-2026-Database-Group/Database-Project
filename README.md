@@ -26,7 +26,7 @@ Copy-Item run.example.json run.local.json   # 至少改 database / login_prefix�
 
 队友接手请先阅读 **[项目交接单](docs/team-handoff.md)**：包含换电脑运行、账号配置、完整验收证据、演示顺序及剩余交付事项。
 
-当前表结构见 [Web v1.0 数据字典](docs/specs/spec-data-dictionary-web-v1.0.md)与 [ER 图](ER/er-diagram-web-v1.0.drawio)。第 13 周并发控制见 [任务说明](docs/tasks/task-week-13.md)、[实验重放](db/week-13/README.md)和[验收记录](db/results/week-13/README.md)。历周提交及验收见 [课程成果归档](docs/archive/README.md)。
+当前表结构见 [Web v1.0 数据字典](docs/specs/spec-data-dictionary-web-v1.0.md)与 [ER 图](ER/er-diagram-web-v1.0.drawio)。第 15 周销量数据集见 [任务说明](docs/tasks/task-week-15.md)、[构造与复现](db/week-15/README.md)和[数据验收](db/results/week-15/README.md)。历周提交及验收见 [课程成果归档](docs/archive/README.md)。
 
 当前应用已提供顾客预订/取消/会员自助、收银销售/取货/会员/退款、库管商品/采购/收货/报损/退货回收及店长经营管理。准备、启动和验收统一使用根目录 [`run.ps1`](run.ps1)：`setup` → `doctor` → `test` → `start -Detach` → `verify -Http`，结束时 `stop`。日常操作见[全角色手册](docs/design/web-operation-manual.md)。
 
@@ -144,7 +144,7 @@ Database-Project/
 | `docs/specs/spec-businesses.md` | 业务清单与**业务流程**（15 条动作链）+ R 系列规定 | ✅ 已敲定 |
 | `docs/specs/spec-data-boundary.md` | 数据边界清单：什么进库 / 什么不进库（逐条给理由） | ✅ 已敲定 |
 | `docs/specs/spec-data-dictionary.md` | 数据字典：19 张基表的字段、域、码与样例元组；Web 增量实体见 `docs/design/web-model-extension.md` | 设计口径 |
-| `docs/tasks/task-week-N.md` | 第 N 周任务说明：官方原文、本组任务说明与验收标准 | 第 1—6 周、[第 10 周](docs/tasks/task-week-10.md)、[第 11 周](docs/tasks/task-week-11.md)、[第 12 周](docs/tasks/task-week-12.md)、[第 13 周](docs/tasks/task-week-13.md)、[第 14 周](docs/tasks/task-week-14.md) |
+| `docs/tasks/task-week-N.md` | 第 N 周任务说明：官方原文、本组任务说明与验收标准 | 第 1—6 周、[第 10 周](docs/tasks/task-week-10.md)、[第 11 周](docs/tasks/task-week-11.md)、[第 12 周](docs/tasks/task-week-12.md)、[第 13 周](docs/tasks/task-week-13.md)、[第 14 周](docs/tasks/task-week-14.md)、[第 15 周](docs/tasks/task-week-15.md) |
 | [第 10 周交付与验收](db/results/week-10/README.md) | 存储过程、函数、调用试验及审核复验 | 隔离副本技术验证通过 |
 | `docs/tasks/task-v0.1.md` | 第一阶段作业（可运行的数据库原型 v0.1）任务说明与验收标准 | 当前口径 |
 | `docs/reports/report-v0.1.md` | v0.1 阶段总结：场景、边界、表设计、约束权限、过程与问题修正 | ✅ 已整理 |

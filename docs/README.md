@@ -4,6 +4,7 @@
 
 | 想了解什么 | 维护位置 |
 |---|---|
+| 第 15 周销量数据集构造 | [任务说明](tasks/task-week-15.md) · [脚本与口径](../db/week-15/README.md) · [数据与验收](../db/results/week-15/README.md) · [协作记录](ai-usage-log.md#第-15-周销量数据集构造2026-12-16) |
 | 第 14 周自然语言转 SQL | [任务说明](tasks/task-week-14.md) · [输入与模板](../db/week-14/README.md) · [结果与证据](../db/results/week-14/README.md) · [结果文档](reports/report-week-14.md) |
 | 第 13 周并发控制 | [任务说明](tasks/task-week-13.md) · [实验重放](../db/week-13/README.md) · [实现与验收记录](../db/results/week-13/README.md) · [协作记录](ai-usage-log.md#第-13-周-并发控制2026-12-02) |
 | 第 12 周递归查询与业务事务 | [任务说明](tasks/task-week-12.md) · [实验报告](reports/report-week-12.md) · [实现与验收记录](../db/results/week-12/README.md) |
@@ -22,7 +23,7 @@
 |---|---|
 | [specs](specs/) | 场景、角色、业务、数据边界、当前数据字典与历史基线 |
 | [design](design/) | ER 映射、设计比较、依赖与规范化、问题清单、新样例规划 |
-| [tasks](tasks/) | 第 1—6 周、第 10—13 周任务及 Web 开发实施台账 |
+| [tasks](tasks/) | 第 1—6 周、第 10—15 周任务及 Web 开发实施台账 |
 | [reviews](reviews/) | 各周验收，Week6 只保留最新结论 |
 | [reports](reports/) | 阶段报告、证据索引和组内分工 |
 | [AI 使用记录](ai-usage-log.md) | 按实际工作周次记录 AI 协助、人工决定与验证范围 |

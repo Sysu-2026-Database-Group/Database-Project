@@ -1,0 +1,220 @@
+{
+  "dataset_id": "week15-sales-v1",
+  "checks_passed": 18,
+  "checks_failed": 0,
+  "checks": [
+    {
+      "name": "dataset_manifest_counts_match",
+      "passed": true,
+      "expected": {
+        "products": 6,
+        "dates": 90,
+        "rows": 540
+      },
+      "actual": {
+        "products": 6,
+        "dates": 90,
+        "rows": 540
+      }
+    },
+    {
+      "name": "row_count",
+      "passed": true,
+      "expected": 540,
+      "actual": 540
+    },
+    {
+      "name": "product_date_unique",
+      "passed": true,
+      "expected": 540,
+      "actual": 540
+    },
+    {
+      "name": "complete_product_date_grid",
+      "passed": true,
+      "expected": 540,
+      "actual": 540
+    },
+    {
+      "name": "required_fields_present",
+      "passed": true,
+      "expected": 7560,
+      "actual": 7560
+    },
+    {
+      "name": "net_units_equation",
+      "passed": true,
+      "expected": 540,
+      "actual": 540
+    },
+    {
+      "name": "no_transaction_days_are_zero",
+      "passed": true,
+      "expected": 35,
+      "actual": 35
+    },
+    {
+      "name": "first_60_dates_are_train_rest_are_test",
+      "passed": true,
+      "expected": 540,
+      "actual": 540
+    },
+    {
+      "name": "split_dates_are_disjoint_and_contiguous",
+      "passed": true,
+      "expected": {
+        "train_dates": 60,
+        "test_dates": 30,
+        "overlap": 0
+      },
+      "actual": {
+        "train_dates": 60,
+        "test_dates": 30,
+        "overlap": 0
+      }
+    },
+    {
+      "name": "feature_sales_and_returns_match_source",
+      "passed": true,
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "name": "feature_inventory_matches_source",
+      "passed": true,
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "name": "history_features_use_only_prior_days",
+      "passed": true,
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "name": "returns_do_not_exceed_original_quantity",
+      "passed": true,
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "name": "sale_status_matches_returns",
+      "passed": true,
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "name": "inventory_daily_equation",
+      "passed": true,
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "name": "inventory_carries_between_days",
+      "passed": true,
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "name": "calendar_covers_workday_weekend_holiday",
+      "passed": true,
+      "expected": [
+        "工作日",
+        "周末",
+        "节假日"
+      ],
+      "actual": [
+        "周末",
+        "工作日",
+        "节假日"
+      ]
+    },
+    {
+      "name": "total_net_units_equation",
+      "passed": true,
+      "expected": 4468,
+      "actual": 4468
+    }
+  ],
+  "summary": {
+    "row_count": 540,
+    "product_count": 6,
+    "calendar_days": 90,
+    "train_rows": 360,
+    "test_rows": 180,
+    "train_dates": [
+      "2026-09-17",
+      "2026-11-15"
+    ],
+    "test_dates": [
+      "2026-11-16",
+      "2026-12-15"
+    ],
+    "totals": {
+      "gross_units": 4548,
+      "return_units": 80,
+      "net_units": 4468
+    },
+    "no_transaction_rows": 35,
+    "zero_net_rows": 40,
+    "negative_net_rows": 4,
+    "stockout_rows": 48,
+    "sale_status_counts": {
+      "已付": 949,
+      "已全退": 21,
+      "部分退款": 8
+    },
+    "day_type_summary": {
+      "周末": {
+        "rows": 144,
+        "distinct_dates": 24,
+        "average_net_units": 10.2361,
+        "gross_units": 1492,
+        "return_units": 18
+      },
+      "工作日": {
+        "rows": 348,
+        "distinct_dates": 58,
+        "average_net_units": 7.3879,
+        "gross_units": 2633,
+        "return_units": 62
+      },
+      "节假日": {
+        "rows": 48,
+        "distinct_dates": 8,
+        "average_net_units": 8.8125,
+        "gross_units": 423,
+        "return_units": 0
+      }
+    },
+    "source_counts": {
+      "goods": "6",
+      "sales": "978",
+      "sale_items": "978",
+      "returns": "29",
+      "return_items": "29",
+      "inventory_snapshots": "540"
+    },
+    "environment": {
+      "database_name": "ShiguangBookstoreWeek15",
+      "sql_server_version": "16.0.1000.6"
+    }
+  },
+  "files": {
+    "full_dataset.csv": {
+      "rows": 540,
+      "bytes": 43803,
+      "sha256": "663995dc2d3e04f93de8fcf072d168e98e625a661d122137005093da7443e922"
+    },
+    "train.csv": {
+      "rows": 360,
+      "bytes": 29402,
+      "sha256": "d3d0a3127ce71e439eafc6cc46da7457953dd8c5e4c5aa5e66c7a7108c65969f"
+    },
+    "test.csv": {
+      "rows": 180,
+      "bytes": 14644,
+      "sha256": "fcbce8f767fa7a870f457d781ff9d8ab187f030acb5f61106f3380c9db8f6627"
+    }
+  }
+}

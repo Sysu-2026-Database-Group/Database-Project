@@ -1,0 +1,15 @@
+﻿警告: 聚合或其他 SET 操作消除了 Null 值。
+check_name|actual_value|expected_value|result
+----------|------------|--------------|------
+calendar_has_workday_weekend_and_holiday|3.00|3.00|PASS
+gross_matches_sale_items|4548.00|4548.00|PASS
+inventory_snapshots_match_rows|540.00|540.00|PASS
+net_units_equation|540.00|540.00|PASS
+no_transaction_days_are_zero|35.00|35.00|PASS
+required_fields_not_null|540.00|540.00|PASS
+returns_match_return_items|80.00|80.00|PASS
+row_count|540.00|540.00|PASS
+split_matches_target_date|540.00|540.00|PASS
+test_rows|180.00|180.00|PASS
+train_rows|360.00|360.00|PASS
+unique_product_date|540.00|540.00|PASS
