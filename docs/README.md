@@ -4,6 +4,7 @@
 
 | 想了解什么 | 维护位置 |
 |---|---|
+| 第 16 周简单线性回归预测 | [任务说明](tasks/task-week-16.md) · [复现](../db/week-16/README.md) · [结果与截图](../db/results/week-16/README.md) · [分工](reports/team-division-v3.0.md) |
 | 第 15 周销量数据集构造 | [任务说明](tasks/task-week-15.md) · [脚本与口径](../db/week-15/README.md) · [数据与验收](../db/results/week-15/README.md) · [协作记录](ai-usage-log.md#第-15-周销量数据集构造2026-12-16) |
 | 第 14 周自然语言转 SQL | [任务说明](tasks/task-week-14.md) · [输入与模板](../db/week-14/README.md) · [结果与证据](../db/results/week-14/README.md) · [结果文档](reports/report-week-14.md) |
 | 第 13 周并发控制 | [任务说明](tasks/task-week-13.md) · [实验重放](../db/week-13/README.md) · [实现与验收记录](../db/results/week-13/README.md) · [协作记录](ai-usage-log.md#第-13-周-并发控制2026-12-02) |

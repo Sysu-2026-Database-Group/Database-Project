@@ -1,0 +1,2 @@
+run_id,started_at,finished_at,status,dataset_id,input_sha256,prediction_date,train_start,train_end,test_start,test_end,refit_start,refit_end,model_name,features,safety_rule,failure_reason
+2,2026-12-18 01:46:19.046000,2026-12-18 01:46:19.179000,FAILED,week15-sales-v1,663995dc2d3e04f93de8fcf072d168e98e625a661d122137005093da7443e922,2026-12-16,2026-09-24,2026-11-15,2026-11-16,2026-12-15,2026-09-24,2026-12-15,LinearRegression sklearn 1.10.0,"is_weekend,is_holiday,lag_1_net_units,rolling_7_net_units","ceil(max(0,avg_7))",write: simulated interruption after first insert
