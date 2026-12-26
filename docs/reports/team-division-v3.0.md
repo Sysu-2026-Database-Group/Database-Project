@@ -9,3 +9,15 @@
 | 数据库与展示 | Codex 建表、跑成功与失败批次，整理截图和查询输出 | 核对四个批次、失败回滚及库存不足的只读示例 | 梁宇聪 |
 
 [第 16 周任务](../tasks/task-week-16.md) · [验收证据](../../db/results/week-16/README.md) · [AI 使用记录](../ai-usage-log.md)
+
+## 第 17 周补货闭环（第四阶段收尾）
+
+第 17 周由 Codex 在本机实现并完成自动化验收；组员人工重放、跨机复验未做记录；签收人留空。
+
+| 第 17 周工作 | 已完成工作及执行者 | 签收核对内容 | 签收人 |
+| --- | --- | --- | --- |
+| 预测选批与补货事务 | Codex 实现 `week17.fn_latest_valid_run`、`api.usp_restock_from_prediction`、库存流水扩展与 `api.usp_adjust_stock` 兼容改造 | 核对选批条件、整批处理、实际量差异原因、防重与失败独立反馈 |  |
+| 验收副本与样例 | Codex 新建独立副本，重建第 15 周固定种子数据，构造 105 建议量 9 的新批次、负例批次与 101—106 主数据 | 核对样例 `suggested_units`、源库/旧批次未变、验收副本已清理 |  |
+| 测试与记录 | Codex 编写 7 项测试与 9 项独立 SQL 核对，整理验收记录、阶段报告与 AI 使用记录 | 核对测试与 `check_restock.sql PASS` 命令行输出 |  |
+
+[第 17 周任务](../tasks/task-week-17.md) · [验收证据](../../db/results/week-17/README.md) · [阶段报告](report-week-17.md) · [AI 使用记录](../ai-usage-log.md)

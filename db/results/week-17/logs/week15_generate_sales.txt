@@ -1,0 +1,21 @@
+{
+  "status": "ok",
+  "database": "ShiguangBookstoreWeek7Week15Verify20261226f",
+  "dataset_id": "week15-sales-v1",
+  "date_range": [
+    "2026-09-17",
+    "2026-12-15"
+  ],
+  "train_test_boundary": "2026-11-15",
+  "random_seed": 15152026,
+  "source_rows": {
+    "goods": 6,
+    "calendar": 90,
+    "sales": 978,
+    "sale_items": 978,
+    "returns": 29,
+    "return_items": 29,
+    "inventory_snapshots": 540
+  },
+  "feature_rows": 540
+}

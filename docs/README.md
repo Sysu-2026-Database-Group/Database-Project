@@ -4,6 +4,7 @@
 
 | 想了解什么 | 维护位置 |
 |---|---|
+| 第 17 周预测驱动的补货闭环 | [任务说明](tasks/task-week-17.md) · [数据库对象与复现](../db/week-17/README.md) · [验收记录](../db/results/week-17/README.md) · [阶段报告](reports/report-week-17.md) · [分工](reports/team-division-v3.0.md) |
 | 第 16 周简单线性回归预测 | [任务说明](tasks/task-week-16.md) · [复现](../db/week-16/README.md) · [结果与截图](../db/results/week-16/README.md) · [分工](reports/team-division-v3.0.md) |
 | 第 15 周销量数据集构造 | [任务说明](tasks/task-week-15.md) · [脚本与口径](../db/week-15/README.md) · [数据与验收](../db/results/week-15/README.md) · [协作记录](ai-usage-log.md#第-15-周销量数据集构造2026-12-16) |
 | 第 14 周自然语言转 SQL | [任务说明](tasks/task-week-14.md) · [输入与模板](../db/week-14/README.md) · [结果与证据](../db/results/week-14/README.md) · [结果文档](reports/report-week-14.md) |
@@ -24,7 +25,7 @@
 |---|---|
 | [specs](specs/) | 场景、角色、业务、数据边界、当前数据字典与历史基线 |
 | [design](design/) | ER 映射、设计比较、依赖与规范化、问题清单、新样例规划 |
-| [tasks](tasks/) | 第 1—6 周、第 10—15 周任务及 Web 开发实施台账 |
+| [tasks](tasks/) | 第 1—6 周、第 10—17 周任务及 Web 开发实施台账 |
 | [reviews](reviews/) | 各周验收，Week6 只保留最新结论 |
 | [reports](reports/) | 阶段报告、证据索引和组内分工 |
 | [AI 使用记录](ai-usage-log.md) | 按实际工作周次记录 AI 协助、人工决定与验证范围 |

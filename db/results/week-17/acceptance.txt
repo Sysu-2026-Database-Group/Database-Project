@@ -1,0 +1,73 @@
+{
+  "database": "ShiguangBookstoreWeek7Week15Verify20261226f",
+  "prediction_date": "2026-12-16",
+  "run_id": 1,
+  "items": [
+    {
+      "run_id": 1,
+      "prediction_date": "2026-12-16",
+      "goods_id": 101,
+      "suggested_units": 0,
+      "actual_units": 0,
+      "status": "无需补货",
+      "stock_before": 49,
+      "stock_after": 49,
+      "reason": null
+    },
+    {
+      "run_id": 1,
+      "prediction_date": "2026-12-16",
+      "goods_id": 102,
+      "suggested_units": 0,
+      "actual_units": 0,
+      "status": "无需补货",
+      "stock_before": 26,
+      "stock_after": 26,
+      "reason": null
+    },
+    {
+      "run_id": 1,
+      "prediction_date": "2026-12-16",
+      "goods_id": 103,
+      "suggested_units": 0,
+      "actual_units": 0,
+      "status": "无需补货",
+      "stock_before": 45,
+      "stock_after": 45,
+      "reason": null
+    },
+    {
+      "run_id": 1,
+      "prediction_date": "2026-12-16",
+      "goods_id": 104,
+      "suggested_units": 0,
+      "actual_units": 0,
+      "status": "无需补货",
+      "stock_before": 183,
+      "stock_after": 183,
+      "reason": null
+    },
+    {
+      "run_id": 1,
+      "prediction_date": "2026-12-16",
+      "goods_id": 105,
+      "suggested_units": 9,
+      "actual_units": 9,
+      "status": "成功",
+      "stock_before": 5,
+      "stock_after": 14,
+      "reason": null
+    },
+    {
+      "run_id": 1,
+      "prediction_date": "2026-12-16",
+      "goods_id": 106,
+      "suggested_units": 0,
+      "actual_units": 0,
+      "status": "无需补货",
+      "stock_before": 31,
+      "stock_after": 31,
+      "reason": null
+    }
+  ]
+}

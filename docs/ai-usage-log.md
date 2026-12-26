@@ -477,3 +477,22 @@ AI实现P0当前应用安装入口及对象/授权检查、隔离库规则及缺
 ### 3 当前边界
 
 本次训练、数据库操作和终端截图由 Codex 在本机完成。[分工表](reports/team-division-v3.0.md)登记的签收人为梁宇聪，未记录组员独立重放。实验使用合成数据，误差来自历史测试集，预测日尚无实销量可供核对。本周仅保存补货建议，未执行补货事务或修改经营库库存。
+
+## 第 17 周预测驱动的补货闭环（2026-12-26）
+
+### 1 AI 协助范围与人工核对
+
+- 用户确定本周范围：只做 Week17 内容，不纳入阶段四 v3.0 汇总要求；验收口径由组内讨论确定：显式预测基准日选最新有效批次、一次调用处理批次全部商品、建议量为 0 写“无需补货”、实际量与建议量不同必须给原因、同一 `(run_id, goods_id)` 加防重、验收副本中写入预测商品主数据、验收结束后删除临时/中间库、不污染源库与旧批次。
+- Codex 按讨论结果补写[第 17 周任务说明](tasks/task-week-17.md) §2、§3，实现预测选批函数、反馈表、库存流水扩展与整批补货事务，并构造验收副本与正负例样本。
+
+### 2 本周实际实现与验证
+
+- `db/week-17/setup.sql`、`procedure.sql`：`week17.fn_latest_valid_run(@prediction_date)` 选最新有效批次；`dbo.stock_movement` 增加 `prediction_run_id` 并重写来源检查；`api.usp_adjust_stock` 末尾追加可选预测批次来源参数；`api.usp_restock_from_prediction` 整批处理商品，写成功/无需补货/失败反馈，`XACT_ABORT ON` + `TRY/CATCH` 回滚整批后在独立语句记录失败反馈，过滤唯一索引兜底防重。
+- `scripts/week17_prepare_verify_db.py` 以既有 Week6Runner 基线复制独立验收副本 `ShiguangBookstoreWeek7Week15Verify20261226f`，在副本内生成第 15 周固定种子数据、部署第 17 周对象并运行 `scripts/week17_build_sample.py` 构造新预测批次（105 末日库存 39→5，建议量 9；其余 5 个商品建议量 0；同时生成负例批次并把 101—106 写入 `dbo.goods`）。初始 `.venv` 缺少 scikit-learn，样例以第 16 周同口径特征与纯 Python 最小二乘重算，预测原始值与第 16 周归档一致；随后用户下载 `scipy-1.18.1-cp314-cp314-win_amd64.whl`，离线补齐 cp314 wheel 并安装 `scikit-learn==1.10.0`（含 `numpy==2.5.5`、`scipy==1.18.1`、`joblib==1.6.0`、`threadpoolctl==3.6.0`）。
+- 之后在本机重建常驻 `ShiguangBookstoreWeek15`（固定种子 `week15` 数据 + 部署 `week16` 表），运行第 16 周 `train_predict.py` 生成 `run_id=1` 成功批次（6 行）并通过 `check_prediction.sql`；`tests.test_week15_dataset` 6 项在该库通过。并在新验收副本 `...20261226f` 上重跑第 17 周 7 项测试、`accept` 与 `check_restock.sql` 9 项全部通过，随后删除该临时副本。
+- `tests/test_week17_restock.py` 7 项测试通过；`scripts/week17_prepare_verify_db.py accept` 输出整批结果；`db/week-17/check_restock.sql` 9 项独立核对全部通过（`check_restock.sql PASS`）。见[验收记录](../db/results/week-17/README.md)与[阶段报告](reports/report-week-17.md)。
+- 第 15 周回归测试 6 项在常驻 `ShiguangBookstoreWeek15` 上全部通过；第 16 周测试首次因 `.venv` 缺少 `scikit-learn` 无法导入，离线补齐依赖后重跑 8 项通过（见 `db/results/week-17/regression-week16.txt`），未改动第 16 周脚本或数据；第 17 周重建验收副本复跑 7 项与独立 SQL 9 项全部通过。
+
+### 3 当前边界
+
+本次验收在新建独立副本内以合成数据完成，验收后已删除临时验收副本；常驻 `ShiguangBookstoreWeek15` 已按固定种子重建并保留；不涉及源经营库或已有预测批次。本组未制作第 17 周 UI，展示材料以命令行/终端返回结果作为证据，不另截图或演示；未执行组员手工 SSMS 重放、跨机复验，签收人留空。`prepare-entry-copy.sql` 在实例默认备份目录遗留的 `.bak` 受权限保护未删除。
