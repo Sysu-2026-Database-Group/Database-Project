@@ -5,6 +5,7 @@
 | 想了解什么 | 维护位置 |
 |---|---|
 | 第 17 周预测驱动的补货闭环 | [任务说明](tasks/task-week-17.md) · [数据库对象与复现](../db/week-17/README.md) · [验收记录](../db/results/week-17/README.md) · [阶段报告](reports/report-week-17.md) · [分工](reports/team-division-v3.0.md) |
+| 个人课程总结 | [黄智亮课程总结](课程总结/黄智亮-课程总结.md) |
 | 第 16 周简单线性回归预测 | [任务说明](tasks/task-week-16.md) · [复现](../db/week-16/README.md) · [结果与截图](../db/results/week-16/README.md) · [分工](reports/team-division-v3.0.md) |
 | 第 15 周销量数据集构造 | [任务说明](tasks/task-week-15.md) · [脚本与口径](../db/week-15/README.md) · [数据与验收](../db/results/week-15/README.md) · [协作记录](ai-usage-log.md#第-15-周销量数据集构造2026-12-16) |
 | 第 14 周自然语言转 SQL | [任务说明](tasks/task-week-14.md) · [输入与模板](../db/week-14/README.md) · [结果与证据](../db/results/week-14/README.md) · [结果文档](reports/report-week-14.md) |
