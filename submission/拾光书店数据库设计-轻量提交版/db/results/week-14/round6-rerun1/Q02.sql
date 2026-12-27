@@ -1,0 +1,1 @@
+SELECT g.id AS 商品编号, g.name AS 商品名称, g.on_shelf AS 上架状态, g.price AS 售价 FROM dbo.goods g WHERE (g.on_shelf = 1 AND g.price IS NULL) OR g.on_shelf = 0 ORDER BY g.id

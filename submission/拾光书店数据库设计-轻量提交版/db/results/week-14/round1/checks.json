@@ -1,0 +1,291 @@
+{
+  "round": "round1",
+  "database": "ShiguangBookstoreWeek7StockCheck20261121",
+  "checks": [
+    {
+      "id": "Q01",
+      "rows": 7,
+      "passed": true,
+      "detail": "7 行",
+      "sql_sha256": "db7aae3a401f0bdb273f8b5eea0175d6337fc0801c7a1672a72cbca4fea3d43c",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17932,
+        "completion_tokens": 125,
+        "total_tokens": 18057
+      },
+      "elapsed_ms": 734
+    },
+    {
+      "id": "Q02",
+      "rows": 2,
+      "passed": true,
+      "detail": "2 行（6、7）",
+      "sql_sha256": "694cb11c47b5176ab51825e2fbb5dea009a8848936e252ecb42168de111a2bdd",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17938,
+        "completion_tokens": 154,
+        "total_tokens": 18092
+      },
+      "elapsed_ms": 855
+    },
+    {
+      "id": "Q03",
+      "rows": 5,
+      "passed": true,
+      "detail": "5 行，4 条有其他来源",
+      "sql_sha256": "03075292e83b88a85f8cdfe48788310d69bb6046feaa1345dfa91fc70fa134c4",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17952,
+        "completion_tokens": 356,
+        "total_tokens": 18308
+      },
+      "elapsed_ms": 1481
+    },
+    {
+      "id": "Q04",
+      "rows": 4,
+      "passed": true,
+      "detail": "4 行、3 张单",
+      "sql_sha256": "3aae829333eab56311bc6f55fb02931852e0d5388f75a5425c2fe72f5cc4a6f2",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17933,
+        "completion_tokens": 227,
+        "total_tokens": 18160
+      },
+      "elapsed_ms": 1521
+    },
+    {
+      "id": "Q05",
+      "rows": 8,
+      "passed": true,
+      "detail": "8 行，退款合计 414.50",
+      "sql_sha256": "55786b9b126c0fafd8c2f42b28e0dcfdcbdf58bd4ab2ea832890e18592533d4b",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17933,
+        "completion_tokens": 289,
+        "total_tokens": 18222
+      },
+      "elapsed_ms": 1244
+    },
+    {
+      "id": "Q06",
+      "rows": 4,
+      "passed": true,
+      "detail": "4 行，首行 1027.00",
+      "sql_sha256": "30e156b71555a5dd969df3b9519b293cc83b6eb0d3384d83df0c1078fafe13f0",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17937,
+        "completion_tokens": 209,
+        "total_tokens": 18146
+      },
+      "elapsed_ms": 971
+    },
+    {
+      "id": "Q07",
+      "rows": 7,
+      "passed": true,
+      "detail": "7 行，首行 426.00",
+      "sql_sha256": "71d9e31acc75030a7278c996ca6553a060da232f9f0bb796b074cb4b06c07116",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17946,
+        "completion_tokens": 273,
+        "total_tokens": 18219
+      },
+      "elapsed_ms": 1253
+    },
+    {
+      "id": "Q08",
+      "rows": 2,
+      "passed": true,
+      "detail": "金 4/42.75，银 3/237",
+      "sql_sha256": "749ac852c030f406a90720179422403fbf21fb1b18acf414863568fba006c068",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17921,
+        "completion_tokens": 105,
+        "total_tokens": 18026
+      },
+      "elapsed_ms": 923
+    },
+    {
+      "id": "Q09",
+      "rows": 6,
+      "passed": true,
+      "detail": "收 3997.50，净 1265.00",
+      "sql_sha256": "d4afc01226a02f7512667914691a838fcd46ee4e259c7d70521ab411fb657b6e",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17934,
+        "completion_tokens": 186,
+        "total_tokens": 18120
+      },
+      "elapsed_ms": 941
+    },
+    {
+      "id": "Q10",
+      "rows": 5,
+      "passed": true,
+      "detail": "5 行，顺序 2/8/9/1/10",
+      "sql_sha256": "eab404d9cd8b1dc81f19f05e7100020af604954a01be9a09781c74cb684702a1",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17936,
+        "completion_tokens": 157,
+        "total_tokens": 18093
+      },
+      "elapsed_ms": 891
+    },
+    {
+      "id": "Q11",
+      "rows": 2,
+      "passed": true,
+      "detail": "2 行（6、7）",
+      "sql_sha256": "e0ea87103e74b329ee71699359f65f827951d31a8bac63889c5f8d26e72e6ba7",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17918,
+        "completion_tokens": 117,
+        "total_tokens": 18035
+      },
+      "elapsed_ms": 808
+    },
+    {
+      "id": "Q12",
+      "rows": 8,
+      "passed": true,
+      "detail": "8 行，一商品一行",
+      "sql_sha256": "adfad49d23491a7bbb1c3e4fc3b6c5de0b28b7c5a705ec3c78e6f7623e8ac73c",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17928,
+        "completion_tokens": 211,
+        "total_tokens": 18139
+      },
+      "elapsed_ms": 969
+    },
+    {
+      "id": "Q13",
+      "rows": 9,
+      "passed": true,
+      "detail": "9 行，合计 1043.10",
+      "sql_sha256": "51f5c10e3481636a85722a82d61791a8dba7ef97aa17971760bb72dfbc8d786b",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17931,
+        "completion_tokens": 205,
+        "total_tokens": 18136
+      },
+      "elapsed_ms": 967
+    },
+    {
+      "id": "Q14",
+      "rows": 3,
+      "passed": true,
+      "detail": "3 行",
+      "sql_sha256": "e2deda6a24a0ca4369399f2c36ae188b02f1c7b43d6863efd3f8f30e1ffc5de6",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17930,
+        "completion_tokens": 189,
+        "total_tokens": 18119
+      },
+      "elapsed_ms": 1148
+    },
+    {
+      "id": "Q15",
+      "rows": 10,
+      "passed": true,
+      "detail": "10 行、8 张预订",
+      "sql_sha256": "b35ef0b11fcd01e7f4d1a66fc6a02c4f087b0fc7f76a23d6621f2dbd0b543ef6",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17938,
+        "completion_tokens": 227,
+        "total_tokens": 18165
+      },
+      "elapsed_ms": 1029
+    },
+    {
+      "id": "Q16",
+      "rows": 7,
+      "passed": true,
+      "detail": "7 行，合计 633.30",
+      "sql_sha256": "18004818b8e118659871438230ef8e6c1963f4efb5a4f9eb66126819a4a7231b",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17947,
+        "completion_tokens": 561,
+        "total_tokens": 18508
+      },
+      "elapsed_ms": 2025
+    },
+    {
+      "id": "Q17",
+      "rows": 9,
+      "passed": true,
+      "detail": "9 行，末行 15/633.30",
+      "sql_sha256": "d5a78e4ed075d0e9f68137e86c32b265f3c5397a59137def6af77b5e7150085e",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17943,
+        "completion_tokens": 815,
+        "total_tokens": 18758
+      },
+      "elapsed_ms": 2717
+    },
+    {
+      "id": "Q18",
+      "rows": 3,
+      "passed": false,
+      "detail": "末行 1.00/50.13，应为 1.33/50.13",
+      "sql_sha256": "0240d0df8c1e0abe0e5db58495f22513a7350efbcd7cb6ee882f2c7a3aa18826",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17947,
+        "completion_tokens": 750,
+        "total_tokens": 18697
+      },
+      "elapsed_ms": 2521
+    },
+    {
+      "id": "Q19",
+      "rows": 7,
+      "passed": true,
+      "detail": "7 行，首位 689.70（含 3 个 0 消费）",
+      "sql_sha256": "84e2749828d785e68e8410ce1a9500bdd6a10dfded77ec8fee0aa663436a1cb0",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17941,
+        "completion_tokens": 304,
+        "total_tokens": 18245
+      },
+      "elapsed_ms": 1352
+    },
+    {
+      "id": "Q20",
+      "rows": 10,
+      "passed": true,
+      "detail": "10 行，0 不一致",
+      "sql_sha256": "3044777adc4d7bdbc7407ca077c5ebcd38fc751bfc42032948648456ab3da0c4",
+      "model_status": "ok",
+      "usage": {
+        "prompt_tokens": 17948,
+        "completion_tokens": 267,
+        "total_tokens": 18215
+      },
+      "elapsed_ms": 1337
+    }
+  ],
+  "summary": {
+    "total": 20,
+    "passed": 19,
+    "failed": 1
+  }
+}

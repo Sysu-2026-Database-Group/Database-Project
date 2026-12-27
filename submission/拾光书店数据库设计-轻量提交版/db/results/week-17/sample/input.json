@@ -1,0 +1,35 @@
+{
+  "dataset_id": "week15-sales-v1",
+  "goods_ids": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106
+  ],
+  "rows": 540,
+  "date_range": [
+    "2026-09-17",
+    "2026-12-15"
+  ],
+  "target_date": "2026-12-16",
+  "target_calendar": {
+    "is_weekend": 0,
+    "is_holiday": 0
+  },
+  "adjusted_goods": {
+    "goods_id": 105,
+    "sales_date": "2026-12-15",
+    "closing_stock_from": 39,
+    "closing_stock_to": 5
+  },
+  "input_sha256": "cf2a4cb02e2e9c92f5a99706287cb8a03ce8597efcb5ca3e4e1e7357f7f28a41",
+  "model_name": "LinearRegression pure-python OLS (week17 sample)",
+  "features": [
+    "is_weekend",
+    "is_holiday",
+    "lag_1_net_units",
+    "rolling_7_net_units"
+  ]
+}

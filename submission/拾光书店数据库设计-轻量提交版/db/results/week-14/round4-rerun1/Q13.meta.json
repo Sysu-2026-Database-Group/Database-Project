@@ -1,0 +1,24 @@
+{
+  "id": "Q13",
+  "question": "统计 2026 年 9 月每天的销售单数和实收金额，按日期从早到晚。",
+  "status": "ok",
+  "elapsed_ms": 1136,
+  "usage": {
+    "prompt_tokens": 18673,
+    "completion_tokens": 246,
+    "total_tokens": 18919
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT CAST(s.sold_at AS date) AS 日期, COUNT(*) AS 销售单数, SUM(s.paid_amount) AS 实收金额 FROM dbo.sale AS s WHERE s.sold_at >= '2026-09-01' AND s.sold_at < DATEADD(day, 1, '2026-09-30') GROUP BY CAST(s.sold_at AS date) ORDER BY CAST(s.sold_at AS date) ASC\",\"tables\":[\"dbo.sale\"],\"conditions\":[\"按 sale.sold_at 取 2026-09-01 至 2026-09-30 的成交单，半开区间 >= '2026-09-01' AND < DATEADD(day, 1, '2026-09-30')\",\"按 CAST(sold_at AS date) 分组，统计每天销售单数与 paid_amount 合计\"],\"assumptions\":[\"销售单数按 sale 表单据行数计，不区分状态（已付/部分退款/已全退均计入）\",\"实收金额直接取 sale.paid_amount 成交实付，不再乘折扣率\"]}",
+  "tables": [
+    "dbo.sale"
+  ],
+  "conditions": [
+    "按 sale.sold_at 取 2026-09-01 至 2026-09-30 的成交单，半开区间 >= '2026-09-01' AND < DATEADD(day, 1, '2026-09-30')",
+    "按 CAST(sold_at AS date) 分组，统计每天销售单数与 paid_amount 合计"
+  ],
+  "assumptions": [
+    "销售单数按 sale 表单据行数计，不区分状态（已付/部分退款/已全退均计入）",
+    "实收金额直接取 sale.paid_amount 成交实付，不再乘折扣率"
+  ]
+}

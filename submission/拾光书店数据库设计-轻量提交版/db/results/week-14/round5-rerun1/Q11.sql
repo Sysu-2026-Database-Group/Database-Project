@@ -1,0 +1,1 @@
+SELECT g.id AS 商品编号, g.name AS 商品名称 FROM dbo.goods g WHERE NOT EXISTS (SELECT 1 FROM dbo.sale_item si WHERE si.goods_id = g.id) ORDER BY g.id

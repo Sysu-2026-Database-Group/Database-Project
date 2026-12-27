@@ -1,0 +1,78 @@
+session A: (188, '17.0.1000.7', 'Express Edition (64-bit)', True, 2); session B: (189, '17.0.1000.7', 'Express Edition (64-bit)', True, 2) (SPID, engine, edition, RCSI, isolation)
+write-wait A1 start
+write-wait A1 complete: [(8,)]
+write-wait B1 start
+lock wait: 189 -> 188, [('LCK_M_X', 'KEY: 76:72057594047234048 (cc9c381108b4)')]
+DMV evidence (waiting requests, then locks): [(189, 188, 'LCK_M_X', 'KEY: 76:72057594047234048 (cc9c381108b4)'), (188, 'KEY', 'X', 'GRANT', 'week13_stock', '(cc9c381108b4)'), (188, 'PAGE', 'IX', 'GRANT', 'week13_stock', '1:488'), (189, 'PAGE', 'IX', 'GRANT', 'week13_stock', '1:488'), (189, 'KEY', 'X', 'WAIT', 'week13_stock', '(cc9c381108b4)')]
+write-wait A2_COMMIT start
+write-wait A2_COMMIT complete: []
+write-wait B1 complete: []
+committed state: [('P', 13), ('Q', 8), ('R', 1), ('S', 1)]
+write-wait A1 start
+write-wait A1 complete: [(8,)]
+write-wait B1 start
+lock wait: 189 -> 188, [('LCK_M_X', 'KEY: 76:72057594047234048 (cc9c381108b4)')]
+DMV evidence (waiting requests, then locks): [(189, 188, 'LCK_M_X', 'KEY: 76:72057594047234048 (cc9c381108b4)'), (188, 'KEY', 'X', 'GRANT', 'week13_stock', '(cc9c381108b4)'), (188, 'PAGE', 'IX', 'GRANT', 'week13_stock', '1:488'), (189, 'PAGE', 'IX', 'GRANT', 'week13_stock', '1:488'), (189, 'KEY', 'X', 'WAIT', 'week13_stock', '(cc9c381108b4)')]
+write-wait A2_ROLLBACK start
+write-wait A2_ROLLBACK complete: []
+write-wait B1 complete: []
+committed state: [('P', 15), ('Q', 8), ('R', 1), ('S', 0)]
+dirty-read A1 start
+dirty-read A1 complete: []
+dirty-read B1_DIRTY start
+dirty-read B1_DIRTY complete: [(15,)]
+dirty-read A2 start
+dirty-read A2 complete: []
+committed state: [('P', 10), ('Q', 8), ('R', 0), ('S', 0)]
+dirty-read A1 start
+dirty-read A1 complete: []
+dirty-read B1_COMMITTED start
+dirty-read B1_COMMITTED complete: [(10,)]
+dirty-read A2 start
+dirty-read A2 complete: []
+dirty-read A1 start
+dirty-read A1 complete: []
+dirty-read B1_LOCKING start
+lock wait: 189 -> 188, [('LCK_M_S', 'KEY: 76:72057594047234048 (cc9c381108b4)')]
+DMV evidence (waiting requests, then locks): [(189, 188, 'LCK_M_S', 'KEY: 76:72057594047234048 (cc9c381108b4)'), (188, 'KEY', 'X', 'GRANT', 'week13_stock', '(cc9c381108b4)'), (188, 'PAGE', 'IX', 'GRANT', 'week13_stock', '1:488'), (189, 'PAGE', 'IS', 'GRANT', 'week13_stock', '1:488'), (189, 'KEY', 'S', 'WAIT', 'week13_stock', '(cc9c381108b4)')]
+dirty-read A2 start
+dirty-read A2 complete: []
+dirty-read B1_LOCKING complete: [(10,)]
+committed state: [('P', 10), ('Q', 8), ('R', 0), ('S', 0)]
+repeatable-read A1_COMMITTED start
+repeatable-read A1_COMMITTED complete: [(10,)]
+repeatable-read B1 start
+repeatable-read B1 complete: []
+repeatable-read A2 start
+repeatable-read A2 complete: [(15,)]
+committed state: [('P', 15), ('Q', 8), ('R', 1), ('S', 0)]
+repeatable-read A1_REPEATABLE start
+repeatable-read A1_REPEATABLE complete: [(10,)]
+repeatable-read B1 start
+lock wait: 189 -> 188, [('LCK_M_X', 'KEY: 76:72057594047234048 (cc9c381108b4)')]
+DMV evidence (waiting requests, then locks): [(189, 188, 'LCK_M_X', 'KEY: 76:72057594047234048 (cc9c381108b4)'), (188, 'KEY', 'S', 'GRANT', 'week13_stock', '(cc9c381108b4)'), (188, 'PAGE', 'IS', 'GRANT', 'week13_stock', '1:488'), (189, 'PAGE', 'IX', 'GRANT', 'week13_stock', '1:488'), (189, 'KEY', 'X', 'WAIT', 'week13_stock', '(cc9c381108b4)')]
+repeatable-read A2 start
+repeatable-read A2 complete: [(10,)]
+repeatable-read B1 complete: []
+committed state: [('P', 15), ('Q', 8), ('R', 1), ('S', 0)]
+deadlock A1 start
+deadlock A1 complete: []
+deadlock B1_REVERSE start
+deadlock B1_REVERSE complete: []
+deadlock A2 start
+lock wait: 188 -> 189, [('LCK_M_X', 'KEY: 76:72057594047234048 (277dab27e21d)')]
+DMV evidence (waiting requests, then locks): [(188, 189, 'LCK_M_X', 'KEY: 76:72057594047234048 (277dab27e21d)'), (188, 'KEY', 'X', 'GRANT', 'week13_stock', '(cc9c381108b4)'), (188, 'PAGE', 'IX', 'GRANT', 'week13_stock', '1:488'), (188, 'KEY', 'X', 'WAIT', 'week13_stock', '(277dab27e21d)'), (189, 'KEY', 'X', 'GRANT', 'week13_stock', '(277dab27e21d)'), (189, 'PAGE', 'IX', 'GRANT', 'week13_stock', '1:488')]
+deadlock B2_REVERSE start
+deadlock B2_REVERSE complete: [(1205, 0)]
+deadlock A2 complete: []
+committed state: [('P', 8), ('Q', 7), ('R', 0), ('S', 1)]
+deadlock A1 start
+deadlock A1 complete: []
+deadlock B1_ORDERED start
+lock wait: 189 -> 188, [('LCK_M_X', 'KEY: 76:72057594047234048 (cc9c381108b4)')]
+DMV evidence (waiting requests, then locks): [(189, 188, 'LCK_M_X', 'KEY: 76:72057594047234048 (cc9c381108b4)'), (188, 'KEY', 'X', 'GRANT', 'week13_stock', '(cc9c381108b4)'), (188, 'PAGE', 'IX', 'GRANT', 'week13_stock', '1:488'), (189, 'PAGE', 'IX', 'GRANT', 'week13_stock', '1:488'), (189, 'KEY', 'X', 'WAIT', 'week13_stock', '(cc9c381108b4)')]
+deadlock A2 start
+deadlock A2 complete: []
+deadlock B1_ORDERED complete: []
+committed state: [('P', 13), ('Q', 12), ('R', 1), ('S', 1)]
+Week 13 dual-session experiments PASS

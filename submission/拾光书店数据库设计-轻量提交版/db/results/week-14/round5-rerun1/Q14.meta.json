@@ -1,0 +1,25 @@
+{
+  "id": "Q14",
+  "question": "列出已经过期的预订：预订码、手机号、到期时间，以及从到期到现在过了多少天。",
+  "status": "ok",
+  "elapsed_ms": 1223,
+  "usage": {
+    "prompt_tokens": 19085,
+    "completion_tokens": 194,
+    "total_tokens": 19279
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT code AS 预订码, phone AS 手机号, expires_at AS 到期时间, DATEDIFF(day, expires_at, SYSDATETIME()) AS 过期天数 FROM dbo.reservation WHERE status = N'已过期' ORDER BY expires_at ASC, id ASC\",\"tables\":[\"dbo.reservation\"],\"conditions\":[\"筛选 status = N'已过期' 的预订（状态词走 status 列，不用时间比较代替状态判断）\",\"过期天数 = DATEDIFF(day, expires_at, SYSDATETIME())，即到期时刻到当前时刻的天数\",\"按 expires_at 升序、id 兜底排序\"],\"assumptions\":[\"“已经过期的预订”指状态为“已过期”的预订，不含已取、已取消的预订\",\"过期天数按整天数计算，取到期时刻与当前时刻的日期差\"]}",
+  "tables": [
+    "dbo.reservation"
+  ],
+  "conditions": [
+    "筛选 status = N'已过期' 的预订（状态词走 status 列，不用时间比较代替状态判断）",
+    "过期天数 = DATEDIFF(day, expires_at, SYSDATETIME())，即到期时刻到当前时刻的天数",
+    "按 expires_at 升序、id 兜底排序"
+  ],
+  "assumptions": [
+    "“已经过期的预订”指状态为“已过期”的预订，不含已取、已取消的预订",
+    "过期天数按整天数计算，取到期时刻与当前时刻的日期差"
+  ]
+}

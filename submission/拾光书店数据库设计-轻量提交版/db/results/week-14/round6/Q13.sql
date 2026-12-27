@@ -1,0 +1,1 @@
+SELECT CAST(s.sold_at AS date) AS 日期, CAST(COUNT(*) AS int) AS 销售单数, CAST(SUM(s.paid_amount) AS decimal(19,2)) AS 实收金额 FROM dbo.sale s WHERE s.sold_at >= '2026-09-01' AND s.sold_at < DATEADD(day, 1, '2026-09-30') GROUP BY CAST(s.sold_at AS date) ORDER BY CAST(s.sold_at AS date) ASC

@@ -1,0 +1,21 @@
+{
+  "manifest": {
+    "dataset_id": "week15-sales-v1",
+    "start_date": "2026-09-17",
+    "end_date": "2026-12-15",
+    "train_end_date": "2026-11-15",
+    "random_seed": "15152026",
+    "product_count": "6",
+    "expected_rows": "540",
+    "status_rule": "保留所有已提交销售；状态变化不回删原销量，退货按处理日扣减",
+    "definition_note": "净销量=当日销售明细数量-当日退货明细数量；无交易补0；一商品一天一行"
+  },
+  "sha256": "663995dc2d3e04f93de8fcf072d168e98e625a661d122137005093da7443e922",
+  "checks": 18,
+  "calendar_source": "week16.prediction_calendar",
+  "target_calendar": {
+    "calendar_date": "2026-12-16",
+    "is_weekend": false,
+    "is_holiday": false
+  }
+}

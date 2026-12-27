@@ -30,6 +30,100 @@ Copy-Item run.example.json run.local.json   # 至少改 database / login_prefix�
 
 第 17 周预测驱动的补货闭环见[任务说明](docs/tasks/task-week-17.md)、[数据库对象与复现](db/week-17/README.md)、[验收记录](db/results/week-17/README.md)与[阶段报告](docs/reports/report-week-17.md)；两类流程（自然语言转 SQL、预测驱动补货）的复现步骤分别见[第 14 周说明](db/week-14/README.md)与[第 17 周说明](db/week-17/README.md)。
 
+### 第四阶段两类流程的统一复现
+
+第四阶段有两条相互独立的入口，最后在“次日销量预测 → 补货建议 → 实际入库”处衔接。代码、数据库对象和证据路径如下：
+
+```text
+流程 A：自然语言转 SQL
+db/week-14/schema-context.json ─┐
+db/week-14/questions.json ──────┼─> scripts/week14_nl2sql.py
+db/week-14/prompt-v1.md…v6.md ──┘          │
+                                          ├─> db/results/week-14/round*/Q*.sql
+                                          ├─> Q*.meta.json / checks.json
+                                          └─> *-analysis.md / screenshots/
+
+流程 B：销量数据集、线性回归与预测驱动补货
+db/week-15/schema.sql + feature_dataset.sql
+                 │ 由 scripts/week15_generate_sales.py 调用
+                 ▼
+week15.feature_dataset：6 商品 × 90 日 = 540 行
+                 │
+                 ├─> scripts/week15_export_dataset.py
+                 │      └─> full/train/test CSV、manifest、质量检查
+                 │
+                 └─> db/week-16/schema.sql + scripts/train_predict.py
+                        └─> week16.prediction_run / prediction_result
+                            + db/results/week-16/<run_id>/
+                                    │ 最新有效批次
+                                    ▼
+                 db/week-17/setup.sql + procedure.sql
+                                    │
+                                    ▼
+                 api.usp_restock_from_prediction
+                 -> dbo.goods / dbo.stock_movement / week17.restock_feedback
+```
+
+在仓库根目录执行以下步骤。示例使用 `localhost`；命名实例、数据库名和 ODBC 驱动按本机情况替换。
+
+1. **自然语言转 SQL。** 准备至少含当前经营侧对象的实验库，并用现有 21 表结构生成上下文：
+
+   ```powershell
+   python -X utf8 scripts\week14_build_context.py `
+     --server localhost --database ShiguangBookstoreWeek7StockCheck20261121 `
+     --driver "ODBC Driver 17 for SQL Server"
+   python -X utf8 scripts\week14_check_context.py `
+     --server localhost --database ShiguangBookstoreWeek7StockCheck20261121 `
+     --driver "ODBC Driver 17 for SQL Server"
+   ```
+
+   将 `.env.example` 复制为 `.env`，只在本地填写 `LLM_API_KEY`。先运行初版，再运行优化版；每版至少重复三次才能判断稳定性：
+
+   ```powershell
+   python -X utf8 scripts\week14_nl2sql.py --prompt db\week-14\prompt-v1.md --round round1
+   python -X utf8 scripts\week14_nl2sql.py --prompt db\week-14\prompt-v2.md --round round2
+   python -X utf8 scripts\week14_nl2sql.py --prompt db\week-14\prompt-v6.md --round round6
+   ```
+
+   每轮在 `db/results/week-14/<round>/` 查看 20 条 SQL、模型元数据和逐题断言；结果解释见[第 14 周结果报告](docs/reports/report-week-14.md)。模型返回内容不保证逐字节复现，因此应以每轮 `checks.json` 和三次重复结果为准。
+
+2. **生成并导出销量数据集。** `--reset` 只操作名称符合第 15 周约束的独立实验库；不要把它指向经营库：
+
+   ```powershell
+   python -X utf8 scripts\week15_generate_sales.py --server localhost --reset
+   python -X utf8 scripts\week15_export_dataset.py --server localhost
+   ```
+
+   前者生成合成订单、退货、库存与 `week15.feature_dataset`；后者导出 `db/results/week-15/` 下的完整集、训练集、测试集、清单和 SHA-256。训练口径为前 60 天、测试口径为后 30 天，不随机打乱。
+
+3. **安装预测依赖并训练。** 第 16 周脚本固定连接 `localhost` 的 `ShiguangBookstoreWeek15`：
+
+   ```powershell
+   .venv\Scripts\python.exe -m pip install -r db\week-16\requirements.txt
+   sqlcmd -S localhost -E -C -d ShiguangBookstoreWeek15 -b -f 65001 -i db\week-16\schema.sql
+   .venv\Scripts\python.exe -X utf8 scripts\train_predict.py
+   sqlcmd -S localhost -E -C -d ShiguangBookstoreWeek15 -b -f 65001 -i db\week-16\check_prediction.sql -W -s "|"
+   ```
+
+   脚本按商品进行回测、重新拟合并把运行信息和 6 条次日建议写回 `week16`；输入、测试明细、MAE 和数据库回查结果写入新批次目录。训练与测试说明见 [第 16 周 README](db/week-16/README.md)。
+
+4. **验证预测驱动的补货闭环。** 第 17 周不能直接改写常驻预测库，应让准备脚本创建同时含 Week7 经营对象与 Week15/16 数据的一次性验收副本：
+
+   ```powershell
+   python -X utf8 scripts\week17_prepare_verify_db.py prepare `
+     --server localhost --database ShiguangBookstoreWeek7Week15Verify20261227 --recreate
+   $env:WEEK17_TEST_ADMIN_DSN = 'DRIVER={ODBC Driver 17 for SQL Server};SERVER=localhost;DATABASE=ShiguangBookstoreWeek7Week15Verify20261227;Trusted_Connection=yes;TrustServerCertificate=yes;Encrypt=no;'
+   python -X utf8 -m unittest discover -s tests -p "test_week17_restock.py" -v
+   python -X utf8 scripts\week17_prepare_verify_db.py accept `
+     --server localhost --database ShiguangBookstoreWeek7Week15Verify20261227
+   sqlcmd -S localhost -E -C -b -f 65001 `
+     -d ShiguangBookstoreWeek7Week15Verify20261227 `
+     -v DatabaseName=ShiguangBookstoreWeek7Week15Verify20261227 `
+     -i db\week-17\check_restock.sql -W -s "|"
+   ```
+
+   准备脚本会生成商品 105 建议补货 9 件、其余 5 个商品建议量为 0 的样例批次，并加入失败、错日、缺行和旧批次作为选批负例。验收后使用同一脚本的 `cleanup` 子命令删除临时库。完整口径及清理方法见 [第 17 周 README](db/week-17/README.md)。
+
 当前表结构见 [Web v1.0 数据字典](docs/specs/spec-data-dictionary-web-v1.0.md)与 [ER 图](ER/er-diagram-web-v1.0.drawio)。第 15 周销量数据集见 [任务说明](docs/tasks/task-week-15.md)、[构造与复现](db/week-15/README.md)和[数据验收](db/results/week-15/README.md)。历周提交及验收见 [课程成果归档](docs/archive/README.md)。
 
 当前应用已提供顾客预订/取消/会员自助、收银销售/取货/会员/退款、库管商品/采购/收货/报损/退货回收及店长经营管理。准备、启动和验收统一使用根目录 [`run.ps1`](run.ps1)：`setup` → `doctor` → `test` → `start -Detach` → `verify -Http`，结束时 `stop`。日常操作见[全角色手册](docs/design/web-operation-manual.md)。

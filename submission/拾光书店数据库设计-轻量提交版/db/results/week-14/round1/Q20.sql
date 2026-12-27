@@ -1,0 +1,1 @@
+SELECT g.id AS 商品编号, g.name AS 商品名称, g.stock_total AS 账面库存, sm.stock_after AS 最近流水变动后数量, CASE WHEN sm.stock_after IS NULL THEN N'无流水' WHEN sm.stock_after = g.stock_total THEN N'一致' ELSE N'不一致' END AS 是否一致 FROM dbo.goods AS g OUTER APPLY (SELECT TOP (1) m.stock_after FROM dbo.stock_movement AS m WHERE m.goods_id = g.id ORDER BY m.changed_at DESC, m.id DESC) AS sm ORDER BY g.id

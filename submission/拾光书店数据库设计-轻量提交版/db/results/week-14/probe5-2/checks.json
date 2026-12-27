@@ -1,0 +1,136 @@
+{
+  "round": "round5-rerun1",
+  "database": "ShiguangBookstoreWeek7StockCheck20261121",
+  "checks": [
+    {
+      "id": "Q01",
+      "passed": true,
+      "rows": 7
+    },
+    {
+      "id": "Q02",
+      "passed": true,
+      "rows": 2
+    },
+    {
+      "id": "Q03",
+      "passed": true,
+      "rows": 5
+    },
+    {
+      "id": "Q04",
+      "passed": true,
+      "rows": 4
+    },
+    {
+      "id": "Q05",
+      "passed": true,
+      "rows": 8
+    },
+    {
+      "id": "Q06",
+      "passed": true,
+      "rows": 4
+    },
+    {
+      "id": "Q07",
+      "passed": true,
+      "rows": 7
+    },
+    {
+      "id": "Q08",
+      "passed": true,
+      "rows": 2
+    },
+    {
+      "id": "Q09",
+      "passed": true,
+      "rows": 6
+    },
+    {
+      "id": "Q10",
+      "passed": true,
+      "rows": 5
+    },
+    {
+      "id": "Q11",
+      "passed": true,
+      "rows": 2
+    },
+    {
+      "id": "Q12",
+      "passed": true,
+      "rows": 8
+    },
+    {
+      "id": "Q13",
+      "passed": true,
+      "rows": 9
+    },
+    {
+      "id": "Q14",
+      "passed": true,
+      "rows": 3,
+      "last_row": [
+        "W6R-2105",
+        "13900000003",
+        "2026-09-30 09:00:00",
+        "75"
+      ]
+    },
+    {
+      "id": "Q15",
+      "passed": true,
+      "rows": 10
+    },
+    {
+      "id": "Q16",
+      "passed": true,
+      "rows": 7,
+      "last_row": [
+        "拾光帆布袋",
+        "0",
+        "0.00"
+      ]
+    },
+    {
+      "id": "Q17",
+      "passed": false,
+      "rows": 9,
+      "last_row": [
+        "2026-09-27",
+        "-4.0000",
+        "-210.80",
+        "8.0000",
+        "334.65"
+      ]
+    },
+    {
+      "id": "Q18",
+      "passed": true,
+      "rows": 3,
+      "last_row": [
+        "2026-09-27",
+        "0",
+        "0.00",
+        "1.33",
+        "50.13"
+      ]
+    },
+    {
+      "id": "Q19",
+      "passed": true,
+      "rows": 7
+    },
+    {
+      "id": "Q20",
+      "passed": true,
+      "rows": 10
+    }
+  ],
+  "summary": {
+    "total": 20,
+    "passed": 19,
+    "failed": 1
+  }
+}

@@ -1,0 +1,28 @@
+已将数据库上下文更改为 "ShiguangBookstoreWeek7Week15Verify20261226f"。
+seq|name|passed|detail
+---|----|------|------
+1|有效批次独立复算与函数结果一致|1|indep=1, fn=1, goods_count=6
+2|选中批次为指定预测日的 SUCCESS 批次|1|run_id=1, prediction_date=2026-12-16
+3|选中批次结果恰好覆盖 week15.goods|1|result_rows=6
+4|每个商品有且仅有一条成功/无需补货反馈|1|handled_rows=6
+5|反馈建议量与预测结果一致且状态匹配建议量|1|mismatch_rows=0
+6|商品当前库存等于预测 current_stock 加预测购入流水之和|1|mismatch_rows=0
+7|预测流水均为购入且无其他来源列|1|invalid_rows=0
+8|成功反馈与预测购入流水一一对应|1|mismatch_rows=0
+9|不存在无反馈对应的预测流水|1|orphan_rows=0
+section
+-------
+week17 反馈总览（验收批次）
+goods_id|suggested_units|actual_units|stock_before|stock_after|status|reason
+--------|---------------|------------|------------|-----------|------|------
+101|0|0|49|49|无需补货|NULL
+102|0|0|26|26|无需补货|NULL
+103|0|0|45|45|无需补货|NULL
+104|0|0|183|183|无需补货|NULL
+105|9|9|5|14|成功|NULL
+106|0|0|31|31|无需补货|NULL
+section|status|rows
+-------|------|----
+状态计数|成功|1
+状态计数|无需补货|5
+check_restock.sql PASS

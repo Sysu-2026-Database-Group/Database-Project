@@ -1,0 +1,1 @@
+WITH ranked AS (SELECT goods_id, changed_at, change_type, stock_after, ROW_NUMBER() OVER (PARTITION BY goods_id ORDER BY changed_at DESC, id DESC) AS rn FROM dbo.stock_movement) SELECT goods_id AS 商品标识, changed_at AS 最近变动时间, change_type AS 变动类型, stock_after AS 变动后数量 FROM ranked WHERE rn = 1 ORDER BY goods_id

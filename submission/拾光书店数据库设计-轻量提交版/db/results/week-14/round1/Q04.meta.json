@@ -1,0 +1,28 @@
+{
+  "id": "Q04",
+  "question": "查询会员 12312312345 的消费记录：销售单号、成交时间、购买的商品、数量和成交单价。",
+  "status": "ok",
+  "elapsed_ms": 1521,
+  "usage": {
+    "prompt_tokens": 17933,
+    "completion_tokens": 227,
+    "total_tokens": 18160
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\": \"SELECT s.no AS 销售单号, s.sold_at AS 成交时间, g.name AS 商品, si.quantity AS 数量, si.unit_price AS 成交单价 FROM dbo.sale AS s JOIN dbo.sale_item AS si ON si.sale_id = s.id JOIN dbo.goods AS g ON g.id = si.goods_id WHERE s.member_phone = '12312312345' ORDER BY s.sold_at, s.no, si.id\", \"tables\": [\"dbo.sale\", \"dbo.sale_item\", \"dbo.goods\"], \"conditions\": [\"sale.member_phone = '12312312345'\", \"sale_item.sale_id 连接 sale.id\", \"sale_item.goods_id 连接 goods.id\", \"不限制日期区间，返回该会员全部销售明细\"], \"assumptions\": [\"消费记录按销售单明细逐行列出，同一单多个商品各占一行\", \"成交单价取 sale_item.unit_price 快照，不取 goods.price 当前售价\"]}",
+  "tables": [
+    "dbo.sale",
+    "dbo.sale_item",
+    "dbo.goods"
+  ],
+  "conditions": [
+    "sale.member_phone = '12312312345'",
+    "sale_item.sale_id 连接 sale.id",
+    "sale_item.goods_id 连接 goods.id",
+    "不限制日期区间，返回该会员全部销售明细"
+  ],
+  "assumptions": [
+    "消费记录按销售单明细逐行列出，同一单多个商品各占一行",
+    "成交单价取 sale_item.unit_price 快照，不取 goods.price 当前售价"
+  ]
+}

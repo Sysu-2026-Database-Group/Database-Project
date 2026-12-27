@@ -1,0 +1,1 @@
+SELECT r.code AS 预订码, r.status AS 状态, g.name AS 商品名称, ri.quantity AS 数量 FROM dbo.reservation AS r JOIN dbo.reservation_item AS ri ON ri.reservation_id = r.id JOIN dbo.goods AS g ON g.id = ri.goods_id WHERE r.created_at >= '2026-09-01' AND r.created_at < DATEADD(day, 1, '2026-09-30') ORDER BY r.code

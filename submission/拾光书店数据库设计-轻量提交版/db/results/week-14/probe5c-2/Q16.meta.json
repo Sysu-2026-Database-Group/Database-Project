@@ -1,0 +1,30 @@
+{
+  "id": "Q16",
+  "question": "统计 2026 年 9 月每个商品的净收入（扣除退货退款后的实收），列出商品名称、净销量和净收入，按净收入从高到低。",
+  "status": "ok",
+  "elapsed_ms": 2794,
+  "usage": {
+    "prompt_tokens": 19054,
+    "completion_tokens": 714,
+    "total_tokens": 19768
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"WITH sale_line AS (SELECT si.id AS sale_item_id, si.goods_id, si.quantity, s.paid_amount, s.subtotal_amount, si.quantity * si.unit_price AS line_amount FROM dbo.sale_item si JOIN dbo.sale s ON s.id = si.sale_id WHERE s.sold_at >= '2026-09-01' AND s.sold_at < DATEADD(day, 1, '2026-09-30')), line_agg AS (SELECT sl.sale_item_id, sl.goods_id, sl.quantity, sl.paid_amount, sl.subtotal_amount, sl.line_amount, SUM(sl.line_amount) OVER (PARTITION BY sl.sale_item_id) AS dummy FROM sale_line sl), sale_total AS (SELECT sale_item_id, goods_id, quantity, paid_amount, subtotal_amount, line_amount, SUM(line_amount) OVER (PARTITION BY sale_item_id) AS sale_line_total FROM sale_line), ret AS (SELECT gri.sale_item_id, SUM(gri.quantity) AS return_qty, SUM(gri.refund_amount) AS refund_amount FROM dbo.goods_return_item gri JOIN dbo.goods_return gr ON gr.id = gri.return_id JOIN dbo.sale_item si ON si.id = gri.sale_item_id JOIN dbo.sale s ON s.id = si.sale_id WHERE s.sold_at >= '2026-09-01' AND s.sold_at < DATEADD(day, 1, '2026-09-30') GROUP BY gri.sale_item_id), per_line AS (SELECT st.goods_id, st.quantity - ISNULL(r.return_qty, 0) AS net_qty, CAST(st.paid_amount AS decimal(19,4)) * CAST(st.line_amount AS decimal(19,4)) / NULLIF(CAST(st.sale_line_total AS decimal(19,4)), 0) - ISNULL(r.refund_amount, 0) AS net_revenue FROM sale_total st LEFT JOIN ret r ON r.sale_item_id = st.sale_item_id) SELECT g.name AS 商品名称, SUM(pl.net_qty) AS 净销量, CAST(SUM(pl.net_revenue) AS decimal(10,2)) AS 净收入 FROM per_line pl JOIN dbo.goods g ON g.id = pl.goods_id GROUP BY g.id, g.name ORDER BY 净收入 DESC, g.id ASC\",\"tables\":[\"dbo.sale\",\"dbo.sale_item\",\"dbo.goods_return\",\"dbo.goods_return_item\",\"dbo.goods\"],\"conditions\":[\"销售区间：sale.sold_at >= '2026-09-01' 且 < DATEADD(day, 1, '2026-09-30')\",\"退货按原销售归集：goods_return_item.sale_item_id 连 sale_item.id，再连 sale.id 取原销售时间\",\"按商品汇总净销量与净收入，净收入降序、商品 id 兜底排序\"],\"assumptions\":[\"净收入按业务规则：整单实收按行原价占比分摊到销售明细，再减去该明细的退货退款额\",\"净销量 = 销售数量 - 退货数量，按商品汇总\",\"退货即使发生在 9 月之后，也按原销售单归集到 9 月\"]}",
+  "tables": [
+    "dbo.sale",
+    "dbo.sale_item",
+    "dbo.goods_return",
+    "dbo.goods_return_item",
+    "dbo.goods"
+  ],
+  "conditions": [
+    "销售区间：sale.sold_at >= '2026-09-01' 且 < DATEADD(day, 1, '2026-09-30')",
+    "退货按原销售归集：goods_return_item.sale_item_id 连 sale_item.id，再连 sale.id 取原销售时间",
+    "按商品汇总净销量与净收入，净收入降序、商品 id 兜底排序"
+  ],
+  "assumptions": [
+    "净收入按业务规则：整单实收按行原价占比分摊到销售明细，再减去该明细的退货退款额",
+    "净销量 = 销售数量 - 退货数量，按商品汇总",
+    "退货即使发生在 9 月之后，也按原销售单归集到 9 月"
+  ]
+}

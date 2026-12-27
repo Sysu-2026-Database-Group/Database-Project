@@ -1,0 +1,136 @@
+{
+  "round": "round4-rerun1",
+  "started_at": "2026-12-14T09:45:05+00:00",
+  "model": "deepseek-flash",
+  "base_url": "https://api.deepseek.com",
+  "temperature": 0.0,
+  "max_tokens": 1024,
+  "thinking": "disabled",
+  "response_format": "json_object",
+  "prompt_file": "db/week-14/prompt-v4.md",
+  "prompt_sha256": "914941155a4442502945e57b8980608968196183b3fe6efb858939892160bcd4",
+  "context_sha256": "6d1e8107df3f5aae4ce0061a006da238e8b71ea9871daf69373b16aa2ef62268",
+  "results": [
+    {
+      "id": "Q01",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 772
+    },
+    {
+      "id": "Q02",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 917
+    },
+    {
+      "id": "Q03",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 1518
+    },
+    {
+      "id": "Q04",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 949
+    },
+    {
+      "id": "Q05",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 1360
+    },
+    {
+      "id": "Q06",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 1162
+    },
+    {
+      "id": "Q07",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 1233
+    },
+    {
+      "id": "Q08",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 938
+    },
+    {
+      "id": "Q09",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 942
+    },
+    {
+      "id": "Q10",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 943
+    },
+    {
+      "id": "Q11",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 892
+    },
+    {
+      "id": "Q12",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 1295
+    },
+    {
+      "id": "Q13",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 1136
+    },
+    {
+      "id": "Q14",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 902
+    },
+    {
+      "id": "Q15",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 967
+    },
+    {
+      "id": "Q16",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 3090
+    },
+    {
+      "id": "Q17",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 2269
+    },
+    {
+      "id": "Q18",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 2459
+    },
+    {
+      "id": "Q19",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 1524
+    },
+    {
+      "id": "Q20",
+      "status": "ok",
+      "error": null,
+      "elapsed_ms": 1223
+    }
+  ],
+  "finished_at": "2026-12-14T09:45:32+00:00"
+}

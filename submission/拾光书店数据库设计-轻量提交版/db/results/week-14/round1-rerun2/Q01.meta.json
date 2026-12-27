@@ -1,0 +1,24 @@
+{
+  "id": "Q01",
+  "question": "列出当前所有已上架且还能卖的商品，给出商品编号、名称、类别、售价和可售数量。",
+  "status": "ok",
+  "elapsed_ms": 870,
+  "usage": {
+    "prompt_tokens": 17932,
+    "completion_tokens": 139,
+    "total_tokens": 18071
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT id AS 商品编号, name AS 名称, category AS 类别, price AS 售价, stock_total - reserved_qty AS 可售数量 FROM dbo.goods WHERE on_shelf = 1 AND stock_total - reserved_qty > 0 ORDER BY id\",\"tables\":[\"dbo.goods\"],\"conditions\":[\"on_shelf = 1（已上架）\",\"stock_total - reserved_qty > 0（可售量大于 0，即可销售）\"],\"assumptions\":[\"可售量按业务口径 = stock_total - reserved_qty\",\"“还能卖”理解为可售量大于 0\"]}",
+  "tables": [
+    "dbo.goods"
+  ],
+  "conditions": [
+    "on_shelf = 1（已上架）",
+    "stock_total - reserved_qty > 0（可售量大于 0，即可销售）"
+  ],
+  "assumptions": [
+    "可售量按业务口径 = stock_total - reserved_qty",
+    "“还能卖”理解为可售量大于 0"
+  ]
+}

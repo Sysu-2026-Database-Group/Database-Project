@@ -1,0 +1,17 @@
+test_database_dataset_matches_manifest_and_source (test_week15_dataset.Week15DatabaseTests.test_database_dataset_matches_manifest_and_source) ... ok
+test_all_synthetic_sales_statuses_are_exercised (test_week15_dataset.Week15SyntheticDataTests.test_all_synthetic_sales_statuses_are_exercised) ... ok
+test_fixed_dates_and_calendar_types (test_week15_dataset.Week15SyntheticDataTests.test_fixed_dates_and_calendar_types) ... ok
+test_fixed_seed_is_reproducible (test_week15_dataset.Week15SyntheticDataTests.test_fixed_seed_is_reproducible) ... ok
+test_product_day_rows_are_complete_and_inventory_is_conserved (test_week15_dataset.Week15SyntheticDataTests.test_product_day_rows_are_complete_and_inventory_is_conserved) ... ok
+test_sales_returns_and_statuses_are_consistent (test_week15_dataset.Week15SyntheticDataTests.test_sales_returns_and_statuses_are_consistent) ... ok
+test_bad_window (test_week16_prediction.PredictionTests.test_bad_window) ... ok
+test_missing_date (test_week16_prediction.PredictionTests.test_missing_date) ... ok
+test_missing_feature (test_week16_prediction.PredictionTests.test_missing_feature) ... ok
+test_no_future_labels (test_week16_prediction.PredictionTests.test_no_future_labels) ... ok
+test_rounding_and_stock (test_week16_prediction.PredictionTests.test_rounding_and_stock) ... ok
+test_sample_counts_and_target_features (test_week16_prediction.PredictionTests.test_sample_counts_and_target_features) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.242s
+
+OK

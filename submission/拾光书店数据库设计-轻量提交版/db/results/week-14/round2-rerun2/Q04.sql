@@ -1,0 +1,1 @@
+SELECT s.no AS 销售单号, s.sold_at AS 成交时间, g.name AS 商品, si.quantity AS 数量, si.unit_price AS 成交单价 FROM dbo.sale AS s JOIN dbo.sale_item AS si ON si.sale_id = s.id JOIN dbo.goods AS g ON g.id = si.goods_id WHERE s.member_phone = '12312312345' ORDER BY s.sold_at DESC, s.id DESC, si.id DESC

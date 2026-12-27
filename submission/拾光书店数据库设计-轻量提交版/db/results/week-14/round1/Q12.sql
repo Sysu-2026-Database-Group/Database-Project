@@ -1,0 +1,1 @@
+SELECT g.id AS 商品ID, g.name AS 商品名称, sm.change_type AS 最近变动类型, sm.stock_after AS 变动后数量, sm.changed_at AS 最近变动时间 FROM dbo.goods AS g JOIN (SELECT goods_id, change_type, stock_after, changed_at, ROW_NUMBER() OVER (PARTITION BY goods_id ORDER BY changed_at DESC, id DESC) AS rn FROM dbo.stock_movement) AS sm ON sm.goods_id = g.id AND sm.rn = 1 ORDER BY g.id

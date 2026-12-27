@@ -1,0 +1,11 @@
+test_database_dataset_matches_manifest_and_source (tests.test_week15_dataset.Week15DatabaseTests.test_database_dataset_matches_manifest_and_source) ... ok
+test_all_synthetic_sales_statuses_are_exercised (tests.test_week15_dataset.Week15SyntheticDataTests.test_all_synthetic_sales_statuses_are_exercised) ... ok
+test_fixed_dates_and_calendar_types (tests.test_week15_dataset.Week15SyntheticDataTests.test_fixed_dates_and_calendar_types) ... ok
+test_fixed_seed_is_reproducible (tests.test_week15_dataset.Week15SyntheticDataTests.test_fixed_seed_is_reproducible) ... ok
+test_product_day_rows_are_complete_and_inventory_is_conserved (tests.test_week15_dataset.Week15SyntheticDataTests.test_product_day_rows_are_complete_and_inventory_is_conserved) ... ok
+test_sales_returns_and_statuses_are_consistent (tests.test_week15_dataset.Week15SyntheticDataTests.test_sales_returns_and_statuses_are_consistent) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.324s
+
+OK

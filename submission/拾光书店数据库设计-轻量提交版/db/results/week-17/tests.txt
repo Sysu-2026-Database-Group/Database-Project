@@ -1,0 +1,12 @@
+test_actual_override_reason_and_validation (tests.test_week17_restock.RestockDatabaseTests.test_actual_override_reason_and_validation) ... ok
+test_duplicate_prevention (tests.test_week17_restock.RestockDatabaseTests.test_duplicate_prevention) ... ok
+test_failure_rollback_and_independent_feedback (tests.test_week17_restock.RestockDatabaseTests.test_failure_rollback_and_independent_feedback) ... ok
+test_full_batch_success_and_no_need (tests.test_week17_restock.RestockDatabaseTests.test_full_batch_success_and_no_need) ... ok
+test_missing_goods_failure_rollback (tests.test_week17_restock.RestockDatabaseTests.test_missing_goods_failure_rollback) ... ok
+test_selection_latest_valid_only (tests.test_week17_restock.RestockDatabaseTests.test_selection_latest_valid_only) ... ok
+test_sample_forecast_matches_expected (tests.test_week17_restock.SampleForecastUnitTests.test_sample_forecast_matches_expected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.577s
+
+OK

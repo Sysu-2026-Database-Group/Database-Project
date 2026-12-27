@@ -1,0 +1,1 @@
+SELECT s.name AS 供应商名称, CAST(COUNT(DISTINCT pr.id) AS int) AS 采购单数, CAST(SUM(pri.request_qty * pri.unit_cost) AS decimal(19,2)) AS 采购金额合计 FROM dbo.purchase_request pr JOIN dbo.supplier s ON s.id = pr.supplier_id JOIN dbo.purchase_request_item pri ON pri.request_id = pr.id WHERE pr.status IN (N'已审批', N'已收货') GROUP BY s.id, s.name ORDER BY 采购金额合计 DESC, s.id ASC

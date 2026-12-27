@@ -1,0 +1,2356 @@
+{
+  "schema_version": "week14-schema-context/1",
+  "database": {
+    "name": "ShiguangBookstoreWeek7StockCheck20261121",
+    "server_version": "17.0.1000.7",
+    "edition": "Express Edition (64-bit)",
+    "collation": "Chinese_PRC_CI_AS",
+    "default_schema": "dbo",
+    "table_count": 21,
+    "column_count": 158
+  },
+  "dialect": {
+    "product": "Microsoft SQL Server",
+    "limit": "SELECT TOP (n) ... —— 不支持 LIMIT",
+    "current_time": "SYSDATETIME()",
+    "current_date": "CAST(SYSDATETIME() AS date)",
+    "date_add": "DATEADD(day, n, col)",
+    "date_diff": "DATEDIFF(day, a, b)",
+    "string_concat": "+",
+    "identifier_quote": "[col]",
+    "date_literal": "'YYYY-MM-DD'",
+    "notes": [
+      "日期区间建议半开：>= @from AND < DATEADD(day, 1, @to)",
+      "标识列不可手写，除非 SET IDENTITY_INSERT ON",
+      "布尔用 BIT，取值 0/1，不是 TRUE/FALSE"
+    ]
+  },
+  "business_rules": [
+    {
+      "name": "可售量",
+      "rule": "可售量 = stock_total - reserved_qty",
+      "refs": [
+        "goods.stock_total",
+        "goods.reserved_qty"
+      ],
+      "note": "stock_total 是在架总量，不是可售量；可售量为 0 表示不可销售"
+    },
+    {
+      "name": "净销量",
+      "rule": "净销量 = 销售数量 - 退货数量",
+      "refs": [
+        "sale_item.quantity",
+        "goods_return_item.quantity"
+      ],
+      "note": "按商品汇总后计算，不按单据行数计算"
+    },
+    {
+      "name": "净收入",
+      "rule": "净收入 = 按原价占比分摊到该行的实收 - 该行退款",
+      "refs": [
+        "sale.paid_amount",
+        "sale.subtotal_amount",
+        "sale_item.quantity",
+        "sale_item.unit_price",
+        "goods_return_item.refund_amount"
+      ],
+      "note": "整单实收按行原价占比分摊，不能直接把 paid_amount 加到每个商品上"
+    },
+    {
+      "name": "退货归集",
+      "rule": "退货按原销售归集，不按退货时间归集",
+      "refs": [
+        "goods_return.sale_id",
+        "goods_return_item.return_id"
+      ],
+      "note": "晚于统计区间的退货仍冲减原销售所在区间"
+    },
+    {
+      "name": "订单完成",
+      "rule": "销售事务提交即完成，sale 没有“已完成”状态",
+      "refs": [
+        "sale.status"
+      ],
+      "note": "status 只有 已付 / 部分退款 / 已全退"
+    },
+    {
+      "name": "金额与时间口径",
+      "rule": "金额均为 decimal(10,2) 元；sale.sold_at 是成交时间，stock_movement.changed_at 是库存变动时间",
+      "refs": [
+        "sale.paid_amount",
+        "sale.sold_at",
+        "stock_movement.changed_at"
+      ],
+      "note": "不同表的“时间”含义不同，跨表比较前先确认字段"
+    },
+    {
+      "name": "会员折扣与积分",
+      "rule": "银卡 0.95、金卡 0.90 折扣；100 积分抵 1 元；积分获取 = 实付金额取整",
+      "refs": [
+        "card_type.discount_rate",
+        "sale.discount_rate",
+        "sale.point_deduction_amount",
+        "member.points_balance",
+        "point_movement.points"
+      ],
+      "note": "计价顺序为先打折、后扣积分；未办卡会员按原价"
+    }
+  ],
+  "excluded": [
+    {
+      "schema": "auth",
+      "objects": [
+        "employee_credential",
+        "member_access",
+        "member_contact"
+      ],
+      "reason": "登录凭据与会员访问令牌，含密码哈希，禁止提供给模型"
+    },
+    {
+      "schema": "api",
+      "objects": [
+        "sale_request",
+        "operation_request",
+        "reservation_request",
+        "reservation_cancellation"
+      ],
+      "reason": "请求幂等日志，不属于业务查询对象，result_json 体积大"
+    },
+    {
+      "schema": "dbo",
+      "objects": [
+        "schema_migration"
+      ],
+      "reason": "迁移元数据，业务查询不使用"
+    }
+  ],
+  "tables": [
+    {
+      "name": "book",
+      "purpose": "图书扩展信息（ISBN、作者、出版社、页数）",
+      "primary_key": [
+        "isbn"
+      ],
+      "unique": [],
+      "foreign_keys": [],
+      "checks": [
+        "(len(ltrim(rtrim([author])))>(0))",
+        "(len([isbn])>=(10) AND len([isbn])<=(17))",
+        "(len(ltrim(rtrim([isbn])))>(0))",
+        "([page_count]>(0))",
+        "(len(ltrim(rtrim([publisher])))>(0))"
+      ],
+      "columns": [
+        {
+          "name": "isbn",
+          "type": "varchar(17)",
+          "nullable": false,
+          "description": "ISBN —— 图书的标识（A1），也是认书 / 查书的入口"
+        },
+        {
+          "name": "author",
+          "type": "nvarchar(100)",
+          "nullable": false,
+          "description": "作者（A2）"
+        },
+        {
+          "name": "publisher",
+          "type": "nvarchar(100)",
+          "nullable": false,
+          "description": "出版社（存文本，不单独建表）"
+        },
+        {
+          "name": "page_count",
+          "type": "int",
+          "nullable": false,
+          "description": "页数（A2）"
+        }
+      ]
+    },
+    {
+      "name": "card_type",
+      "purpose": "会员卡档位参数（银卡/金卡的费用与折扣率）",
+      "primary_key": [
+        "level"
+      ],
+      "unique": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "set_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([card_fee]>(0))",
+        "([level]=N'金卡' OR [level]=N'银卡')",
+        "([discount_rate]>(0) AND [discount_rate]<=(1))",
+        "([set_by] IS NULL OR len([set_by])=(11) AND NOT ([set_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([set_by])))>(0))"
+      ],
+      "columns": [
+        {
+          "name": "level",
+          "type": "nvarchar(10)",
+          "nullable": false,
+          "description": "当前档位名（A16、R-17）",
+          "values": [
+            "金卡",
+            "银卡"
+          ]
+        },
+        {
+          "name": "card_fee",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "办卡、换卡时的当前收费基准"
+        },
+        {
+          "name": "discount_rate",
+          "type": "decimal(3,2)",
+          "nullable": false,
+          "description": "结算时的当前折扣率，成交时复制到 sale"
+        },
+        {
+          "name": "set_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "最近一次设定人（R-22）"
+        },
+        {
+          "name": "set_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "最近一次设定时刻",
+          "default": "(sysdatetime())"
+        }
+      ]
+    },
+    {
+      "name": "employee",
+      "purpose": "员工主数据（手机号、姓名、岗位）",
+      "primary_key": [
+        "phone"
+      ],
+      "unique": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "created_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "updated_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([created_by] IS NULL OR len([created_by])=(11) AND NOT ([created_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([created_by])))>(0))",
+        "(len(ltrim(rtrim([name])))>(0))",
+        "([phone] IS NULL OR len([phone])=(11) AND NOT ([phone]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([phone])))>(0))",
+        "([role]=N'店长' OR [role]=N'收银员' OR [role]=N'库管')",
+        "([updated_by] IS NULL AND [updated_at] IS NULL OR [updated_by] IS NOT NULL AND [updated_at] IS NOT NULL)",
+        "([updated_by] IS NULL OR len([updated_by])=(11) AND NOT ([updated_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')"
+      ],
+      "columns": [
+        {
+          "name": "phone",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "手机号 —— 同时就是登录账号（A18），所有留痕都指向它"
+        },
+        {
+          "name": "name",
+          "type": "nvarchar(20)",
+          "nullable": false,
+          "description": "姓名"
+        },
+        {
+          "name": "role",
+          "type": "nvarchar(10)",
+          "nullable": false,
+          "description": "岗位",
+          "values": [
+            "店长",
+            "收银员",
+            "库管"
+          ]
+        },
+        {
+          "name": "created_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "账号维护人（R-22 §4「发账号要有出处」）"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "创建时刻",
+          "default": "(sysdatetime())"
+        },
+        {
+          "name": "updated_by",
+          "type": "varchar(11)",
+          "nullable": true,
+          "description": "最近一次修改岗位或账号信息的店长"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime2(7)",
+          "nullable": true,
+          "description": "最近一次修改时刻"
+        }
+      ]
+    },
+    {
+      "name": "fund_flow",
+      "purpose": "资金流水，记录收支方向、事由与变动前后余额",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "member_phone"
+          ],
+          "references": {
+            "table": "member",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "recorded_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "request_id"
+          ],
+          "references": {
+            "table": "purchase_request",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "return_id"
+          ],
+          "references": {
+            "table": "goods_return",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "sale_id"
+          ],
+          "references": {
+            "table": "sale",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([amount]>(0) AND [fund_before]>=(0) AND [fund_after]>=(0))",
+        "([direction]=N'收' AND [fund_after]=([fund_before]+[amount]) OR [direction]=N'付' AND [fund_after]=([fund_before]-[amount]))",
+        "([member_phone] IS NULL OR len([member_phone])=(11) AND NOT ([member_phone]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "([recorded_by] IS NULL OR len([recorded_by])=(11) AND NOT ([recorded_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([recorded_by])))>(0))",
+        "([reason_type]=N'销售收款' AND [direction]=N'收' AND [sale_id] IS NOT NULL AND [return_id] IS NULL AND [request_id] IS NULL AND [member_phone] IS NULL OR [reason_type]=N'采购付款' AND [direction]=N'付' AND [request_id] IS NOT NULL AND [sale_id] IS NULL AND [return_id] IS NULL AND [member_phone] IS NULL OR [reason_type]=N'退货退款' AND [direction]=N'付' AND [sale_id] IS NOT NULL AND [return_id] IS NOT NULL AND [request_id] IS NULL AND [member_phone] IS NULL OR [reason_type]=N'办卡费' AND [direction]=N'收' AND [member_phone] IS NOT NULL AND [sale_id] IS NULL AND [return_id] IS NULL AND [request_id] IS NULL OR ([reason_type]=N'提现' OR [reason_type]=N'注资') AND [sale_id] IS NULL AND [return_id] IS NULL AND [request_id] IS NULL AND [member_phone] IS NULL AND ([reason_type]=N'注资' AND [direction]=N'收' OR [reason_type]=N'提现' AND [direction]=N'付'))"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "流水标识",
+          "identity": true
+        },
+        {
+          "name": "amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "这笔钱的金额"
+        },
+        {
+          "name": "direction",
+          "type": "nvarchar(2)",
+          "nullable": false,
+          "description": "钱进来还是出去（R-15 靠它区分收支）",
+          "values": [
+            "收",
+            "付"
+          ]
+        },
+        {
+          "name": "reason_type",
+          "type": "nvarchar(10)",
+          "nullable": false,
+          "description": "事由类别（A17）"
+        },
+        {
+          "name": "sale_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "收款的销售单；退款时为退货单指向的原销售单"
+        },
+        {
+          "name": "return_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "本次退款所对应的退货单"
+        },
+        {
+          "name": "request_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "挂在哪张采购单上"
+        },
+        {
+          "name": "member_phone",
+          "type": "varchar(11)",
+          "nullable": true,
+          "description": "办的是哪位会员的卡（B8）"
+        },
+        {
+          "name": "fund_before",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "description": "收付前的资金总额"
+        },
+        {
+          "name": "fund_after",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "description": "收付后的资金总额（= 店内资金总额，A17、R-15）"
+        },
+        {
+          "name": "recorded_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "登记人 —— 做这笔业务的人（R-22 §4）"
+        },
+        {
+          "name": "recorded_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "收付时刻",
+          "default": "(sysdatetime())"
+        }
+      ]
+    },
+    {
+      "name": "goods",
+      "purpose": "商品主数据与库存计数（在架总量、已订量）",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "columns": [
+            "book_isbn"
+          ],
+          "filter": "([book_isbn] IS NOT NULL)"
+        },
+        {
+          "columns": [
+            "toy_code"
+          ],
+          "filter": "([toy_code] IS NOT NULL)"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "book_isbn"
+          ],
+          "references": {
+            "table": "book",
+            "columns": [
+              "isbn"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "created_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "toy_code"
+          ],
+          "references": {
+            "table": "toy",
+            "columns": [
+              "inner_code"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "updated_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([category]=N'图书' AND [book_isbn] IS NOT NULL AND [toy_code] IS NULL OR [category]=N'文创' AND [toy_code] IS NOT NULL AND [book_isbn] IS NULL)",
+        "([created_by] IS NULL OR len([created_by])=(11) AND NOT ([created_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([created_by])))>(0))",
+        "([on_shelf]=(0) OR [price] IS NOT NULL)",
+        "(len(ltrim(rtrim([name])))>(0))",
+        "([price] IS NULL OR [price]>(0))",
+        "([stock_total]>=(0) AND [reserved_qty]>=(0) AND [reserved_qty]<=[stock_total])",
+        "([updated_by] IS NULL AND [updated_at] IS NULL OR [updated_by] IS NOT NULL AND [updated_at] IS NOT NULL)",
+        "([updated_by] IS NULL OR len([updated_by])=(11) AND NOT ([updated_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "商品标识",
+          "identity": true
+        },
+        {
+          "name": "category",
+          "type": "nvarchar(10)",
+          "nullable": false,
+          "description": "商品类别（A1）",
+          "values": [
+            "图书",
+            "文创"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "nvarchar(100)",
+          "nullable": false,
+          "description": "商品名称（书名 / 文创名）（A2）"
+        },
+        {
+          "name": "book_isbn",
+          "type": "varchar(17)",
+          "nullable": true,
+          "description": "指到图书细节（A1 / A2）"
+        },
+        {
+          "name": "toy_code",
+          "type": "varchar(20)",
+          "nullable": true,
+          "description": "指到文创细节（A1 / A2）"
+        },
+        {
+          "name": "on_shelf",
+          "type": "bit",
+          "nullable": false,
+          "description": "店长的上架决定（R-1）；未上架商品不对顾客展示",
+          "default": "((0))"
+        },
+        {
+          "name": "price",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "当前售价（A4、R-1）"
+        },
+        {
+          "name": "stock_total",
+          "type": "int",
+          "nullable": false,
+          "description": "在架总量（含已订未取）（A5、R-21）",
+          "default": "((0))"
+        },
+        {
+          "name": "reserved_qty",
+          "type": "int",
+          "nullable": false,
+          "description": "已订量（A5、R-23）",
+          "default": "((0))"
+        },
+        {
+          "name": "created_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "建档的库管（R-22）"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "建档时刻",
+          "default": "(sysdatetime())"
+        },
+        {
+          "name": "updated_by",
+          "type": "varchar(11)",
+          "nullable": true,
+          "description": "最近一次定价、调价或上下架的店长"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime2(7)",
+          "nullable": true,
+          "description": "最近一次基础信息变更时刻"
+        }
+      ]
+    },
+    {
+      "name": "goods_return",
+      "purpose": "退货单头（原销售单、退款金额、经办人、处理时间）",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "columns": [
+            "no"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "handled_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "sale_id"
+          ],
+          "references": {
+            "table": "sale",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([refund_amount]>=(0))",
+        "([handled_by] IS NULL OR len([handled_by])=(11) AND NOT ([handled_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([handled_by])))>(0))",
+        "(len(ltrim(rtrim([no])))>(0))"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "退货标识",
+          "identity": true
+        },
+        {
+          "name": "no",
+          "type": "varchar(20)",
+          "nullable": false,
+          "description": "退货单号，供退款与核对使用"
+        },
+        {
+          "name": "sale_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "退的是哪一单"
+        },
+        {
+          "name": "refund_amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "本次退款总额"
+        },
+        {
+          "name": "handled_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "受理人（R-22 §4）"
+        },
+        {
+          "name": "handled_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "受理时刻",
+          "default": "(sysdatetime())"
+        }
+      ]
+    },
+    {
+      "name": "goods_return_item",
+      "purpose": "退货单明细（商品、数量、按行退款金额）",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "columns": [
+            "return_id",
+            "sale_item_id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "return_id"
+          ],
+          "references": {
+            "table": "goods_return",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "sale_item_id"
+          ],
+          "references": {
+            "table": "sale_item",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([refund_amount]>=(0))",
+        "([quantity]>(0))"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "退货明细标识",
+          "identity": true
+        },
+        {
+          "name": "return_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "所属退货单"
+        },
+        {
+          "name": "sale_item_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "原销售明细；必须属于退货单所指销售单"
+        },
+        {
+          "name": "quantity",
+          "type": "int",
+          "nullable": false,
+          "description": "本次退回数量"
+        },
+        {
+          "name": "refund_amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "该行退款额"
+        }
+      ]
+    },
+    {
+      "name": "member",
+      "purpose": "会员主数据（卡等级、积分余额、开卡与到期时间）",
+      "primary_key": [
+        "phone"
+      ],
+      "unique": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "card_level"
+          ],
+          "references": {
+            "table": "card_type",
+            "columns": [
+              "level"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "opened_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "updated_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "(len(ltrim(rtrim([card_level])))>(0))",
+        "([expires_at]>CONVERT([date],[opened_at]))",
+        "([opened_by] IS NULL OR len([opened_by])=(11) AND NOT ([opened_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([opened_by])))>(0))",
+        "([phone] IS NULL OR len([phone])=(11) AND NOT ([phone]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([phone])))>(0))",
+        "([updated_by] IS NULL AND [updated_at] IS NULL OR [updated_by] IS NOT NULL AND [updated_at] IS NOT NULL)",
+        "([updated_by] IS NULL OR len([updated_by])=(11) AND NOT ([updated_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')"
+      ],
+      "columns": [
+        {
+          "name": "phone",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "手机号 —— 会员记录的唯一标识（A13）"
+        },
+        {
+          "name": "card_level",
+          "type": "nvarchar(10)",
+          "nullable": false,
+          "description": "当前持有的卡档位（R-17 / R-24）"
+        },
+        {
+          "name": "opened_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "开卡人（R-22）"
+        },
+        {
+          "name": "opened_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "开卡时刻",
+          "default": "(sysdatetime())"
+        },
+        {
+          "name": "updated_by",
+          "type": "varchar(11)",
+          "nullable": true,
+          "description": "最近一次换卡的收银员；积分变动另见流水"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime2(7)",
+          "nullable": true,
+          "description": "最近一次换卡时刻"
+        },
+        {
+          "name": "expires_at",
+          "type": "date",
+          "nullable": false,
+          "description": "权益到期日，含当天；年限、续期与闰日按 R-18、R-24"
+        },
+        {
+          "name": "points_balance",
+          "type": "int",
+          "nullable": false,
+          "description": "积分余额",
+          "default": "((0))"
+        }
+      ]
+    },
+    {
+      "name": "member_contact_history",
+      "purpose": "会员联系方式变更历史",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "changed_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "member_phone"
+          ],
+          "references": {
+            "table": "member",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "变更记录编号",
+          "identity": true
+        },
+        {
+          "name": "member_phone",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "会员手机号"
+        },
+        {
+          "name": "old_contact",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "变更前联系方式"
+        },
+        {
+          "name": "new_contact",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "变更后联系方式"
+        },
+        {
+          "name": "changed_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "操作员工手机号"
+        },
+        {
+          "name": "changed_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "变更时间",
+          "default": "(sysdatetime())"
+        }
+      ]
+    },
+    {
+      "name": "member_service",
+      "purpose": "会员卡服务记录（办卡/续费/升级的金额与档位变化）",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "columns": [
+            "fund_flow_id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "fund_flow_id"
+          ],
+          "references": {
+            "table": "fund_flow",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "handled_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "member_phone"
+          ],
+          "references": {
+            "table": "member",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([amount]>(0))"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "服务记录编号",
+          "identity": true
+        },
+        {
+          "name": "member_phone",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "会员手机号"
+        },
+        {
+          "name": "operation",
+          "type": "varchar(10)",
+          "nullable": false,
+          "description": "操作类型；当前库中只有 buy（办卡）"
+        },
+        {
+          "name": "old_level",
+          "type": "nvarchar(10)",
+          "nullable": true,
+          "description": "变更前卡等级；新办卡为空"
+        },
+        {
+          "name": "new_level",
+          "type": "nvarchar(10)",
+          "nullable": false,
+          "description": "变更后卡等级"
+        },
+        {
+          "name": "old_expiry",
+          "type": "date",
+          "nullable": true,
+          "description": "变更前到期日；新办卡为空"
+        },
+        {
+          "name": "new_expiry",
+          "type": "date",
+          "nullable": false,
+          "description": "变更后到期日"
+        },
+        {
+          "name": "amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "本次实收金额"
+        },
+        {
+          "name": "silver_fee",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "银卡办卡费快照"
+        },
+        {
+          "name": "gold_fee",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "金卡办卡费快照"
+        },
+        {
+          "name": "fund_flow_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "关联的资金流水编号"
+        },
+        {
+          "name": "handled_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "经办员工手机号"
+        },
+        {
+          "name": "handled_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "办理时间",
+          "default": "(sysdatetime())"
+        }
+      ]
+    },
+    {
+      "name": "point_movement",
+      "purpose": "积分变动流水（消费获得、抵扣使用、退单返还等）",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "columns": [
+            "sale_id"
+          ],
+          "filter": "([change_type]=N'消费获得')"
+        },
+        {
+          "columns": [
+            "return_id"
+          ],
+          "filter": "([change_type]=N'退货回滚')"
+        },
+        {
+          "columns": [
+            "sale_id"
+          ],
+          "filter": "([change_type]=N'抵扣使用')"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "changed_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "member_phone"
+          ],
+          "references": {
+            "table": "member",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "return_id"
+          ],
+          "references": {
+            "table": "goods_return",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "sale_id"
+          ],
+          "references": {
+            "table": "sale",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([changed_by] IS NULL OR len([changed_by])=(11) AND NOT ([changed_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([changed_by])))>(0))",
+        "([change_type]=N'消费获得' AND [points]>(0) AND [sale_id] IS NOT NULL AND [return_id] IS NULL OR [change_type]=N'抵扣使用' AND [points]<(0) AND [sale_id] IS NOT NULL AND [return_id] IS NULL OR [change_type]=N'退货回滚' AND [points]<(0) AND [sale_id] IS NOT NULL AND [return_id] IS NOT NULL)",
+        "([member_phone] IS NULL OR len([member_phone])=(11) AND NOT ([member_phone]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([member_phone])))>(0))"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "变动标识",
+          "identity": true
+        },
+        {
+          "name": "member_phone",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "记在谁头上"
+        },
+        {
+          "name": "change_type",
+          "type": "nvarchar(10)",
+          "nullable": false,
+          "description": "为什么变",
+          "values": [
+            "消费获得",
+            "抵扣使用",
+            "退货回滚"
+          ]
+        },
+        {
+          "name": "points",
+          "type": "int",
+          "nullable": false,
+          "description": "变了多少分"
+        },
+        {
+          "name": "sale_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "引起它的那张销售单（退货回滚要能指回原单，R-25）"
+        },
+        {
+          "name": "return_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "本次积分回滚对应的退货单"
+        },
+        {
+          "name": "changed_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "操作人 —— 做这件事的人（退货回滚记该次退货的受理人）（R-22）"
+        },
+        {
+          "name": "changed_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "变动时刻",
+          "default": "(sysdatetime())"
+        }
+      ]
+    },
+    {
+      "name": "purchase_request",
+      "purpose": "采购单头（供应商、状态、提交/审批/取消人与时间）",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "columns": [
+            "no"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "approved_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "cancelled_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "created_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "submitted_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "supplier_id"
+          ],
+          "references": {
+            "table": "supplier",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([approved_by] IS NULL AND [approved_at] IS NULL OR [approved_by] IS NOT NULL AND [approved_at] IS NOT NULL)",
+        "([approved_by] IS NULL OR len([approved_by])=(11) AND NOT ([approved_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "([cancelled_by] IS NULL AND [cancelled_at] IS NULL OR [cancelled_by] IS NOT NULL AND [cancelled_at] IS NOT NULL)",
+        "([cancelled_by] IS NULL OR len([cancelled_by])=(11) AND NOT ([cancelled_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "([created_by] IS NULL OR len([created_by])=(11) AND NOT ([created_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([created_by])))>(0))",
+        "(len(ltrim(rtrim([no])))>(0))",
+        "([status]=N'草稿' AND [submitted_by] IS NULL AND [approved_by] IS NULL AND [cancelled_by] IS NULL OR [status]=N'已提交' AND [submitted_by] IS NOT NULL AND [approved_by] IS NULL AND [cancelled_by] IS NULL OR ([status]=N'已收货' OR [status]=N'已审批') AND [submitted_by] IS NOT NULL AND [approved_by] IS NOT NULL AND [cancelled_by] IS NULL OR [status]=N'已取消' AND [cancelled_by] IS NOT NULL AND [approved_by] IS NULL)",
+        "([status]=N'已取消' OR [status]=N'已收货' OR [status]=N'已审批' OR [status]=N'已提交' OR [status]=N'草稿')",
+        "([submitted_by] IS NULL AND [submitted_at] IS NULL OR [submitted_by] IS NOT NULL AND [submitted_at] IS NOT NULL)",
+        "([submitted_by] IS NULL OR len([submitted_by])=(11) AND NOT ([submitted_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(([submitted_at] IS NULL OR [submitted_at]>=[created_at]) AND ([approved_at] IS NULL OR [approved_at]>=[submitted_at]) AND ([cancelled_at] IS NULL OR [cancelled_at]>=[created_at]))"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "单据标识",
+          "identity": true
+        },
+        {
+          "name": "no",
+          "type": "varchar(20)",
+          "nullable": false,
+          "description": "单号（A8、R-19）"
+        },
+        {
+          "name": "supplier_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "向哪一家买（一张单只对应一家，R-6）"
+        },
+        {
+          "name": "status",
+          "type": "nvarchar(10)",
+          "nullable": false,
+          "description": "推进到哪一步",
+          "default": "(N'草稿')",
+          "values": [
+            "草稿",
+            "已提交",
+            "已收货",
+            "已审批",
+            "已取消"
+          ]
+        },
+        {
+          "name": "created_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "建立草稿的库管"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "草稿建立时刻",
+          "default": "(sysdatetime())"
+        },
+        {
+          "name": "submitted_by",
+          "type": "varchar(11)",
+          "nullable": true,
+          "description": "提交人（库管）"
+        },
+        {
+          "name": "submitted_at",
+          "type": "datetime2(7)",
+          "nullable": true,
+          "description": "提交时刻"
+        },
+        {
+          "name": "approved_by",
+          "type": "varchar(11)",
+          "nullable": true,
+          "description": "审批人（店长）（R-22 §4）"
+        },
+        {
+          "name": "approved_at",
+          "type": "datetime2(7)",
+          "nullable": true,
+          "description": "审批时刻"
+        },
+        {
+          "name": "cancelled_by",
+          "type": "varchar(11)",
+          "nullable": true,
+          "description": "取消申请的员工"
+        },
+        {
+          "name": "cancelled_at",
+          "type": "datetime2(7)",
+          "nullable": true,
+          "description": "取消时刻"
+        }
+      ]
+    },
+    {
+      "name": "purchase_request_item",
+      "purpose": "采购单明细（商品、申请数量、批次进价）",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "columns": [
+            "request_id",
+            "goods_id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "goods_id"
+          ],
+          "references": {
+            "table": "goods",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "request_id"
+          ],
+          "references": {
+            "table": "purchase_request",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([unit_cost]>(0))",
+        "([request_qty]>(0))"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "行标识",
+          "identity": true
+        },
+        {
+          "name": "request_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "属于哪张单"
+        },
+        {
+          "name": "goods_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "申请的是哪个商品"
+        },
+        {
+          "name": "request_qty",
+          "type": "int",
+          "nullable": false,
+          "description": "申请数量，也是一次正常入库数量（R-26）"
+        },
+        {
+          "name": "unit_cost",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "该批进价（进价随批次不同，所以按批记，A8）"
+        }
+      ]
+    },
+    {
+      "name": "reservation",
+      "purpose": "线上预订单（预订码、手机号、状态、到期时间）",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "columns": [
+            "code"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "cancelled_by_employee"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([status]=N'已取消' AND [cancelled_at] IS NOT NULL AND [cancelled_at]>=[created_at] OR [status]<>N'已取消' AND [cancelled_at] IS NULL AND [cancelled_by_employee] IS NULL)",
+        "([cancelled_by_employee] IS NULL OR len([cancelled_by_employee])=(11) AND NOT ([cancelled_by_employee]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([code])))>(0))",
+        "([expires_at]=dateadd(day,(3),[created_at]))",
+        "([phone] IS NULL OR len([phone])=(11) AND NOT ([phone]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([phone])))>(0))",
+        "([status]=N'已取消' OR [status]=N'已过期' OR [status]=N'已取' OR [status]=N'有效')"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "预订标识",
+          "identity": true
+        },
+        {
+          "name": "code",
+          "type": "varchar(20)",
+          "nullable": false,
+          "description": "预定码 —— 取货唯一凭证；它同时就是这张单的单号（R-19）"
+        },
+        {
+          "name": "phone",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "下单手机号（可与会员手机号不同：订的人不一定是会员，A10）"
+        },
+        {
+          "name": "status",
+          "type": "nvarchar(10)",
+          "nullable": false,
+          "description": "预订状态（过期由系统自动置）",
+          "default": "(N'有效')",
+          "values": [
+            "已取消",
+            "已过期",
+            "已取",
+            "有效"
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "下单时刻",
+          "default": "(sysdatetime())"
+        },
+        {
+          "name": "expires_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "有效期"
+        },
+        {
+          "name": "cancelled_by_employee",
+          "type": "varchar(11)",
+          "nullable": true,
+          "description": "代取消的收银员"
+        },
+        {
+          "name": "cancelled_at",
+          "type": "datetime2(7)",
+          "nullable": true,
+          "description": "取消时刻；若无代取消员工，则由下单手机号持有人自行取消"
+        }
+      ]
+    },
+    {
+      "name": "reservation_item",
+      "purpose": "预订明细（商品、数量）",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "columns": [
+            "reservation_id",
+            "goods_id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "goods_id"
+          ],
+          "references": {
+            "table": "goods",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "reservation_id"
+          ],
+          "references": {
+            "table": "reservation",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([quantity]>(0))"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "行标识",
+          "identity": true
+        },
+        {
+          "name": "reservation_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "属于哪张预订"
+        },
+        {
+          "name": "goods_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "订了哪个商品"
+        },
+        {
+          "name": "quantity",
+          "type": "int",
+          "nullable": false,
+          "description": "数量（有效预订的行数量之和 = 商品的 reserved_qty，R-23）"
+        }
+      ]
+    },
+    {
+      "name": "sale",
+      "purpose": "销售单头（单号、状态、收银员、会员、金额与折扣）",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "columns": [
+            "no"
+          ]
+        },
+        {
+          "columns": [
+            "reservation_id"
+          ],
+          "filter": "([reservation_id] IS NOT NULL)"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "cashier_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "member_phone"
+          ],
+          "references": {
+            "table": "member",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "reservation_id"
+          ],
+          "references": {
+            "table": "reservation",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([subtotal_amount]>=(0) AND [point_deduction_amount]>=(0) AND [paid_amount]>=(0) AND [point_deduction_amount]<=floor((round([subtotal_amount]*[discount_rate],(2))*(0.20))*(100))/(100.0) AND [paid_amount]=(round([subtotal_amount]*[discount_rate],(2))-[point_deduction_amount]))",
+        "([card_level] IS NULL AND [discount_rate]=(1) AND [point_deduction_amount]=(0) OR [card_level] IS NOT NULL AND ([card_level]=N'金卡' OR [card_level]=N'银卡') AND [member_phone] IS NOT NULL)",
+        "([cashier_by] IS NULL OR len([cashier_by])=(11) AND NOT ([cashier_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([cashier_by])))>(0))",
+        "([member_phone] IS NULL OR len([member_phone])=(11) AND NOT ([member_phone]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([no])))>(0))",
+        "([discount_rate]>(0) AND [discount_rate]<=(1))",
+        "([status]=N'已全退' OR [status]=N'部分退款' OR [status]=N'已付')"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "单据标识",
+          "identity": true
+        },
+        {
+          "name": "no",
+          "type": "varchar(20)",
+          "nullable": false,
+          "description": "单号（A9、R-19）—— 顾客凭它认单（R-20）"
+        },
+        {
+          "name": "status",
+          "type": "nvarchar(10)",
+          "nullable": false,
+          "description": "单据状态",
+          "default": "(N'已付')",
+          "values": [
+            "已全退",
+            "部分退款",
+            "已付"
+          ]
+        },
+        {
+          "name": "cashier_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "收银员（R-22 §4）"
+        },
+        {
+          "name": "sold_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "成交时刻",
+          "default": "(sysdatetime())"
+        },
+        {
+          "name": "card_level",
+          "type": "nvarchar(10)",
+          "nullable": true,
+          "description": "成交时的会员卡档位快照（R-8）",
+          "values": [
+            "金卡",
+            "银卡"
+          ]
+        },
+        {
+          "name": "member_phone",
+          "type": "varchar(11)",
+          "nullable": true,
+          "description": "这单是谁买的：挂会员（A9）"
+        },
+        {
+          "name": "reservation_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "这单是谁买的：挂预订（取货销售，A9）"
+        },
+        {
+          "name": "subtotal_amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "原始总额（折扣前小计 S，成交快照）"
+        },
+        {
+          "name": "discount_rate",
+          "type": "decimal(3,2)",
+          "nullable": false,
+          "description": "成交时从 card_type 读取并保存的折扣率快照（R-8、R-17）",
+          "default": "((1.00))"
+        },
+        {
+          "name": "point_deduction_amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "积分抵扣金额（D）",
+          "default": "((0))"
+        },
+        {
+          "name": "paid_amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "成交金额（实付）"
+        }
+      ]
+    },
+    {
+      "name": "sale_item",
+      "purpose": "销售单明细（商品、数量、成交单价快照）",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "columns": [
+            "sale_id",
+            "goods_id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "goods_id"
+          ],
+          "references": {
+            "table": "goods",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "sale_id"
+          ],
+          "references": {
+            "table": "sale",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([unit_price]>=(0))",
+        "([quantity]>(0))"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "行标识",
+          "identity": true
+        },
+        {
+          "name": "sale_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "属于哪张单"
+        },
+        {
+          "name": "goods_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "卖了哪个商品"
+        },
+        {
+          "name": "quantity",
+          "type": "int",
+          "nullable": false,
+          "description": "数量"
+        },
+        {
+          "name": "unit_price",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "成交价（快照 —— 事后再调价也改不动它）"
+        }
+      ]
+    },
+    {
+      "name": "stock_movement",
+      "purpose": "库存变动流水（类型、变动前后数量、来源单据、经办人）",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "columns": [
+            "return_item_id"
+          ],
+          "filter": "([return_item_id] IS NOT NULL)"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "changed_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "goods_id"
+          ],
+          "references": {
+            "table": "goods",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "request_id"
+          ],
+          "references": {
+            "table": "purchase_request",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "return_item_id"
+          ],
+          "references": {
+            "table": "goods_return_item",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "sale_id"
+          ],
+          "references": {
+            "table": "sale",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([stock_before]>=(0) AND [stock_after]>=(0))",
+        "([changed_by] IS NULL OR len([changed_by])=(11) AND NOT ([changed_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([changed_by])))>(0))",
+        "([quantity]=([stock_after]-[stock_before]))",
+        "([change_type]=N'购入' AND [stock_after]>[stock_before] AND [request_id] IS NOT NULL AND [sale_id] IS NULL AND [return_item_id] IS NULL OR [change_type]=N'卖出' AND [stock_after]<[stock_before] AND [sale_id] IS NOT NULL AND [request_id] IS NULL AND [return_item_id] IS NULL OR [change_type]=N'退货' AND [stock_after]>[stock_before] AND [return_item_id] IS NOT NULL AND [request_id] IS NULL AND [sale_id] IS NULL OR [change_type]=N'损坏' AND [stock_after]<[stock_before] AND (([stock_before]-[stock_after])>=(1) AND ([stock_before]-[stock_after])<=(1000)) AND [request_id] IS NULL AND [sale_id] IS NULL AND [return_item_id] IS NULL AND [note] IS NOT NULL AND len(ltrim(rtrim([note])))>(0))"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "变动标识",
+          "identity": true
+        },
+        {
+          "name": "goods_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "变动的是哪件商品"
+        },
+        {
+          "name": "change_type",
+          "type": "nvarchar(10)",
+          "nullable": false,
+          "description": "这次变动属于哪一类",
+          "values": [
+            "购入",
+            "卖出",
+            "退货",
+            "损坏"
+          ]
+        },
+        {
+          "name": "stock_before",
+          "type": "int",
+          "nullable": false,
+          "description": "调整前物理库存（goods.stock_total）"
+        },
+        {
+          "name": "stock_after",
+          "type": "int",
+          "nullable": false,
+          "description": "调整后物理库存（goods.stock_total）"
+        },
+        {
+          "name": "quantity",
+          "type": "int",
+          "nullable": false,
+          "description": "变化量，等于 stock_after - stock_before"
+        },
+        {
+          "name": "note",
+          "type": "nvarchar(200)",
+          "nullable": true,
+          "description": "为什么变（R-3 报损必填文字原因）"
+        },
+        {
+          "name": "changed_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "操作人 —— 做这次变动的那个人（收货 / 报损 / 卖出 / 退货回收 的经办人）（R-22）"
+        },
+        {
+          "name": "changed_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "变动时刻",
+          "default": "(sysdatetime())"
+        },
+        {
+          "name": "request_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "这次入库是那张采购单收的货"
+        },
+        {
+          "name": "sale_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "这次出库是那张销售单"
+        },
+        {
+          "name": "return_item_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "这次回收入库对应哪条退货明细"
+        }
+      ]
+    },
+    {
+      "name": "supplier",
+      "purpose": "供应商主数据",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "columns": [
+            "name"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "created_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "updated_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([created_by] IS NULL OR len([created_by])=(11) AND NOT ([created_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([created_by])))>(0))",
+        "(len(ltrim(rtrim([name])))>(0))",
+        "([updated_by] IS NULL AND [updated_at] IS NULL OR [updated_by] IS NOT NULL AND [updated_at] IS NOT NULL)",
+        "([updated_by] IS NULL OR len([updated_by])=(11) AND NOT ([updated_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "供应商标识",
+          "identity": true
+        },
+        {
+          "name": "name",
+          "type": "nvarchar(100)",
+          "nullable": false,
+          "description": "供应商名称 —— 只要一个名字（A7）"
+        },
+        {
+          "name": "created_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "建立供应商档案的库管"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "建档时刻",
+          "default": "(sysdatetime())"
+        },
+        {
+          "name": "updated_by",
+          "type": "varchar(11)",
+          "nullable": true,
+          "description": "最近一次已记录修改人；旧数据无可信历史时保留 NULL"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime2(7)",
+          "nullable": true,
+          "description": "最近一次已记录修改时刻；与 updated_by 成对出现"
+        }
+      ]
+    },
+    {
+      "name": "supplier_quote",
+      "purpose": "供应商报价记录（商品、报价、上报人）",
+      "primary_key": [
+        "supplier_id",
+        "goods_id"
+      ],
+      "unique": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "goods_id"
+          ],
+          "references": {
+            "table": "goods",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "reported_by"
+          ],
+          "references": {
+            "table": "employee",
+            "columns": [
+              "phone"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        },
+        {
+          "columns": [
+            "supplier_id"
+          ],
+          "references": {
+            "table": "supplier",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO_ACTION",
+          "on_update": "NO_ACTION"
+        }
+      ],
+      "checks": [
+        "([quote_amount]>(0))",
+        "([reported_by] IS NULL OR len([reported_by])=(11) AND NOT ([reported_by]) collate Latin1_General_100_BIN2 like '%[^0-9]%')",
+        "(len(ltrim(rtrim([reported_by])))>(0))"
+      ],
+      "columns": [
+        {
+          "name": "supplier_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "哪一家报的（A7）"
+        },
+        {
+          "name": "goods_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "报的是哪个商品（A7）"
+        },
+        {
+          "name": "quote_amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "当前报价（新报价覆盖旧报价，不留历史）"
+        },
+        {
+          "name": "reported_by",
+          "type": "varchar(11)",
+          "nullable": false,
+          "description": "上报人（A7）"
+        },
+        {
+          "name": "reported_at",
+          "type": "datetime2(7)",
+          "nullable": false,
+          "description": "上报时刻（定价时要判断这个价还新不新）",
+          "default": "(sysdatetime())"
+        }
+      ]
+    },
+    {
+      "name": "toy",
+      "purpose": "文创扩展信息（内部编码、规格）",
+      "primary_key": [
+        "inner_code"
+      ],
+      "unique": [],
+      "foreign_keys": [],
+      "checks": [
+        "(len(ltrim(rtrim([inner_code])))>(0))",
+        "(len(ltrim(rtrim([spec])))>(0))"
+      ],
+      "columns": [
+        {
+          "name": "inner_code",
+          "type": "varchar(20)",
+          "nullable": false,
+          "description": "内部编码 —— 文创的标识（A1），也是认货 / 查货的入口"
+        },
+        {
+          "name": "spec",
+          "type": "nvarchar(100)",
+          "nullable": false,
+          "description": "规格 / 款式（A2）"
+        }
+      ]
+    }
+  ]
+}

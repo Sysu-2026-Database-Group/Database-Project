@@ -1,0 +1,31 @@
+{
+  "id": "Q19",
+  "question": "按会员统计消费情况：手机号、卡等级、销售单数、净消费（实收合计减退款合计），按净消费从高到低。",
+  "status": "ok",
+  "elapsed_ms": 2340,
+  "usage": {
+    "prompt_tokens": 19096,
+    "completion_tokens": 618,
+    "total_tokens": 19714
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"WITH sale_line AS (SELECT si.id AS sale_item_id, si.sale_id, si.quantity, si.unit_price, s.member_phone, s.subtotal_amount, s.paid_amount FROM dbo.sale_item si JOIN dbo.sale s ON s.id = si.sale_id WHERE s.member_phone IS NOT NULL), line_alloc AS (SELECT sl.sale_item_id, sl.sale_id, sl.member_phone, CASE WHEN sl.subtotal_amount > 0 THEN CAST(sl.paid_amount AS decimal(19,4)) * CAST(sl.quantity AS decimal(19,4)) * CAST(sl.unit_price AS decimal(19,4)) / CAST(sl.subtotal_amount AS decimal(19,4)) ELSE 0 END AS alloc_paid FROM sale_line sl), ret AS (SELECT gri.sale_item_id, SUM(gri.refund_amount) AS refund_amount FROM dbo.goods_return_item gri GROUP BY gri.sale_item_id), line_net AS (SELECT la.member_phone, la.sale_id, la.alloc_paid - ISNULL(r.refund_amount, 0) AS net_amount FROM line_alloc la LEFT JOIN ret r ON r.sale_item_id = la.sale_item_id), member_net AS (SELECT member_phone, SUM(net_amount) AS net_amount FROM line_net GROUP BY member_phone), member_sales AS (SELECT s.member_phone, COUNT(DISTINCT s.id) AS sale_count FROM dbo.sale s WHERE s.member_phone IS NOT NULL GROUP BY s.member_phone) SELECT m.phone AS 手机号, m.card_level AS 卡等级, ms.sale_count AS 销售单数, CAST(ISNULL(mn.net_amount, 0) AS decimal(10,2)) AS 净消费 FROM dbo.member m LEFT JOIN member_sales ms ON ms.member_phone = m.phone LEFT JOIN member_net mn ON mn.member_phone = m.phone ORDER BY ISNULL(mn.net_amount, 0) DESC, m.phone ASC\",\"tables\":[\"dbo.member\",\"dbo.sale\",\"dbo.sale_item\",\"dbo.goods_return_item\"],\"conditions\":[\"销售单按 member_phone 关联会员，仅统计挂会员的销售单\",\"销售明细按 sale_id 关联销售单，按原价占比分摊整单实收\",\"退货明细按 sale_item_id 关联销售明细，退款按原销售归集\",\"销售单数按 sale.id 去重计数\",\"按净消费降序，手机号兜底排序\"],\"assumptions\":[\"净消费 = 按原价占比分摊到各销售明细的实收合计 - 对应退货明细退款合计\",\"会员卡等级取 member.card_level 当前值\",\"无销售或净消费为 0 的会员也列出，净消费显示 0\"]}",
+  "tables": [
+    "dbo.member",
+    "dbo.sale",
+    "dbo.sale_item",
+    "dbo.goods_return_item"
+  ],
+  "conditions": [
+    "销售单按 member_phone 关联会员，仅统计挂会员的销售单",
+    "销售明细按 sale_id 关联销售单，按原价占比分摊整单实收",
+    "退货明细按 sale_item_id 关联销售明细，退款按原销售归集",
+    "销售单数按 sale.id 去重计数",
+    "按净消费降序，手机号兜底排序"
+  ],
+  "assumptions": [
+    "净消费 = 按原价占比分摊到各销售明细的实收合计 - 对应退货明细退款合计",
+    "会员卡等级取 member.card_level 当前值",
+    "无销售或净消费为 0 的会员也列出，净消费显示 0"
+  ]
+}

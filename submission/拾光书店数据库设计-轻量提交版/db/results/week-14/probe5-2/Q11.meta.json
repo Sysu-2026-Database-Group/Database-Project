@@ -1,0 +1,24 @@
+{
+  "id": "Q11",
+  "question": "找出从来没有卖出过的商品，列出编号和名称。",
+  "status": "ok",
+  "elapsed_ms": 924,
+  "usage": {
+    "prompt_tokens": 18899,
+    "completion_tokens": 135,
+    "total_tokens": 19034
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT g.id AS 商品编号, g.name AS 商品名称 FROM dbo.goods g WHERE NOT EXISTS (SELECT 1 FROM dbo.sale_item si WHERE si.goods_id = g.id) ORDER BY g.id\",\"tables\":[\"dbo.goods\",\"dbo.sale_item\"],\"conditions\":[\"以 dbo.goods 为主表，用 NOT EXISTS 排除在 dbo.sale_item 中出现过的 goods_id\",\"不限制商品类别、上架状态或销售时间\"],\"assumptions\":[\"“卖出过”指该商品至少出现在一条销售明细 sale_item 中，不区分是否已退货\"]}",
+  "tables": [
+    "dbo.goods",
+    "dbo.sale_item"
+  ],
+  "conditions": [
+    "以 dbo.goods 为主表，用 NOT EXISTS 排除在 dbo.sale_item 中出现过的 goods_id",
+    "不限制商品类别、上架状态或销售时间"
+  ],
+  "assumptions": [
+    "“卖出过”指该商品至少出现在一条销售明细 sale_item 中，不区分是否已退货"
+  ]
+}

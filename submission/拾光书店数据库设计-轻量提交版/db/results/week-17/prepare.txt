@@ -1,0 +1,55 @@
+[prepare] 基线源库：ShiguangBookstoreWeek6Runner2026120805082112a082；目标验收库：ShiguangBookstoreWeek7Week15Verify20261226f
+[prepare] 部署 db/entry-foundation.sql
+[prepare] 部署 db/function.sql
+[prepare] 部署 db/procedure.sql
+[prepare] 部署 db/sale-entry.sql
+[prepare] 部署 db/workspace-entry.sql
+[prepare] 部署 db/operations-entry.sql
+[prepare] 部署 db/shop-entry.sql
+[prepare] 部署 db/reservation-entry.sql
+[prepare] 部署 db/management-entry.sql
+[prepare] 部署 db/member-entry.sql
+[prepare] 部署 db/return-entry.sql
+[prepare] 部署 db/checks/application-baseline-check.sql
+[prepare] 部署 db/checks/application-permissions-check.sql
+[prepare] 生成第 15 周固定种子数据和特征数据集
+[prepare] 部署 db/week-17/setup.sql
+[prepare] 部署 db/week-17/procedure.sql
+[prepare] 构建第 17 周预测样例与商品种子
+{
+  "server": "localhost\\SQLEXPRESS",
+  "database": "ShiguangBookstoreWeek7Week15Verify20261226f",
+  "source_database": "ShiguangBookstoreWeek6Runner2026120805082112a082",
+  "created_source": false,
+  "prepared_at": "2026-12-26T17:36:48",
+  "sample": {
+    "sample_run_id": 1,
+    "sample_finished_at": "2026-12-26T09:36:48.166000",
+    "prediction_date": "2026-12-16",
+    "selection_run_id": 1,
+    "fixtures": {
+      "older_valid_run_id": 2,
+      "wrong_date_run_id": 3,
+      "incomplete_run_id": 4,
+      "failed_run_id": 5
+    },
+    "goods_current_stock": {
+      "101": 49,
+      "102": 26,
+      "103": 45,
+      "104": 183,
+      "105": 5,
+      "106": 31
+    },
+    "goods_suggested_units": {
+      "101": 0,
+      "102": 0,
+      "103": 0,
+      "104": 0,
+      "105": 9,
+      "106": 0
+    },
+    "input_sha256": "cf2a4cb02e2e9c92f5a99706287cb8a03ce8597efcb5ca3e4e1e7357f7f28a41",
+    "generated_at": "2026-12-26T17:36:48.293453"
+  }
+}

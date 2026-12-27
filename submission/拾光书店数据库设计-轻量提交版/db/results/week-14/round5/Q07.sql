@@ -1,0 +1,1 @@
+SELECT g.name AS 商品名称, SUM(si.quantity) AS 卖出件数, CAST(SUM(CAST(si.quantity AS decimal(19,4)) * si.unit_price) AS decimal(19,2)) AS 原价金额合计 FROM dbo.sale_item si JOIN dbo.sale s ON s.id = si.sale_id JOIN dbo.goods g ON g.id = si.goods_id WHERE s.sold_at >= '2026-09-01' AND s.sold_at < DATEADD(day, 1, '2026-09-30') GROUP BY g.id, g.name ORDER BY 原价金额合计 DESC, g.id ASC

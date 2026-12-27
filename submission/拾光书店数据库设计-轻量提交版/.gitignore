@@ -1,0 +1,38 @@
+# CodeBuddy 工作目录
+.codebuddy/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+~$*.docx
+
+# 课堂练习（本地临时练习，不纳入版本控制）
+课堂练习/
+
+# Python 应用及本机配置
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.local.json
+*.local.ps1
+*.local.log
+.runner/
+
+**/settings.guest.local.ps1
+**/settings.task.local.ps1
+
+# 本机运行配置（保留 run.example.json 作为模板）
+run.*.json
+!run.example.json
+
+# 复现截图与证据（体积大，交付时单独打包）
+drafts/assets/

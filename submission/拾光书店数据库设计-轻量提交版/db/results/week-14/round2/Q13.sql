@@ -1,0 +1,1 @@
+SELECT CAST(sold_at AS date) AS 日期, COUNT(*) AS 销售单数, SUM(paid_amount) AS 实收金额 FROM dbo.sale WHERE sold_at >= '2026-09-01' AND sold_at < DATEADD(day, 1, '2026-09-30') GROUP BY CAST(sold_at AS date) ORDER BY 日期

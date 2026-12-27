@@ -1,0 +1,1 @@
+SELECT id AS 商品编号, name AS 名称, category AS 类别, price AS 售价, stock_total - reserved_qty AS 可售数量 FROM dbo.goods WHERE on_shelf = 1 AND stock_total - reserved_qty > 0 ORDER BY id

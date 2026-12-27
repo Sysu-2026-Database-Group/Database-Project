@@ -1,0 +1,233 @@
+{
+  "round": "round3",
+  "database": "ShiguangBookstoreWeek7StockCheck20261121",
+  "checks": [
+    {
+      "id": "Q01",
+      "rows": 7,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18681,
+        "completion_tokens": 153,
+        "total_tokens": 18834
+      },
+      "elapsed_ms": 1170
+    },
+    {
+      "id": "Q02",
+      "rows": 2,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18687,
+        "completion_tokens": 155,
+        "total_tokens": 18842
+      },
+      "elapsed_ms": 1055
+    },
+    {
+      "id": "Q03",
+      "rows": 5,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18701,
+        "completion_tokens": 360,
+        "total_tokens": 19061
+      },
+      "elapsed_ms": 1867
+    },
+    {
+      "id": "Q04",
+      "rows": 4,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18682,
+        "completion_tokens": 229,
+        "total_tokens": 18911
+      },
+      "elapsed_ms": 1289
+    },
+    {
+      "id": "Q05",
+      "rows": 8,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18682,
+        "completion_tokens": 332,
+        "total_tokens": 19014
+      },
+      "elapsed_ms": 1790
+    },
+    {
+      "id": "Q06",
+      "rows": 4,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18686,
+        "completion_tokens": 248,
+        "total_tokens": 18934
+      },
+      "elapsed_ms": 1391
+    },
+    {
+      "id": "Q07",
+      "rows": 7,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18695,
+        "completion_tokens": 291,
+        "total_tokens": 18986
+      },
+      "elapsed_ms": 1584
+    },
+    {
+      "id": "Q08",
+      "rows": 2,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18670,
+        "completion_tokens": 137,
+        "total_tokens": 18807
+      },
+      "elapsed_ms": 1026
+    },
+    {
+      "id": "Q09",
+      "rows": 6,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18683,
+        "completion_tokens": 204,
+        "total_tokens": 18887
+      },
+      "elapsed_ms": 1242
+    },
+    {
+      "id": "Q10",
+      "rows": 5,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18685,
+        "completion_tokens": 163,
+        "total_tokens": 18848
+      },
+      "elapsed_ms": 1020
+    },
+    {
+      "id": "Q11",
+      "rows": 2,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18667,
+        "completion_tokens": 137,
+        "total_tokens": 18804
+      },
+      "elapsed_ms": 1003
+    },
+    {
+      "id": "Q12",
+      "rows": 8,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18677,
+        "completion_tokens": 230,
+        "total_tokens": 18907
+      },
+      "elapsed_ms": 2030
+    },
+    {
+      "id": "Q13",
+      "rows": 9,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18680,
+        "completion_tokens": 243,
+        "total_tokens": 18923
+      },
+      "elapsed_ms": 1409
+    },
+    {
+      "id": "Q14",
+      "rows": 3,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18679,
+        "completion_tokens": 172,
+        "total_tokens": 18851
+      },
+      "elapsed_ms": 1113
+    },
+    {
+      "id": "Q15",
+      "rows": 10,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18687,
+        "completion_tokens": 244,
+        "total_tokens": 18931
+      },
+      "elapsed_ms": 1269
+    },
+    {
+      "id": "Q16",
+      "rows": 7,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18696,
+        "completion_tokens": 757,
+        "total_tokens": 19453
+      },
+      "elapsed_ms": 3268
+    },
+    {
+      "id": "Q17",
+      "rows": 9,
+      "passed": false,
+      "usage": {
+        "prompt_tokens": 18692,
+        "completion_tokens": 697,
+        "total_tokens": 19389
+      },
+      "elapsed_ms": 3163,
+      "note": "实际 19 / 798.10，退货连接键错"
+    },
+    {
+      "id": "Q18",
+      "rows": 3,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18696,
+        "completion_tokens": 811,
+        "total_tokens": 19507
+      },
+      "elapsed_ms": 3616
+    },
+    {
+      "id": "Q19",
+      "rows": 4,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18690,
+        "completion_tokens": 351,
+        "total_tokens": 19041
+      },
+      "elapsed_ms": 1890,
+      "note": "4 行（只列有消费会员），口径可接受"
+    },
+    {
+      "id": "Q20",
+      "rows": 10,
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 18697,
+        "completion_tokens": 284,
+        "total_tokens": 18981
+      },
+      "elapsed_ms": 1651
+    }
+  ],
+  "summary": {
+    "total": 20,
+    "passed": 19,
+    "failed": 1
+  }
+}

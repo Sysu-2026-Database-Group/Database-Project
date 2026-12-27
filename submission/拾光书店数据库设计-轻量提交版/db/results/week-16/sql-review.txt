@@ -1,0 +1,21 @@
+run_id|started_at|prediction_date|status|result_count|dataset_id|failure_reason
+------|----------|---------------|------|------------|----------|--------------
+1|2026-12-18 01:45:27.183|2026-12-16|SUCCESS|6|week15-sales-v1|NULL
+2|2026-12-18 01:46:19.046|2026-12-16|FAILED|0|week15-sales-v1|write: simulated interruption after first insert
+3|2026-12-18 01:46:21.146|2026-12-16|SUCCESS|6|week15-sales-v1|NULL
+4|2026-12-18 02:33:39.513|2026-12-16|SUCCESS|6|week15-sales-v1|NULL
+goods_id|name|raw_prediction|prediction|forecast_units|avg_7|current_stock|safety_stock|suggested_units
+--------|----|--------------|----------|--------------|-----|-------------|------------|---------------
+101|经典文学|9.1057422073175829|9.1057422073175829|10|11.0000|49|11|0
+102|计算机基础|8.7820518337231714|8.7820518337231714|9|9.1429|26|10|0
+103|儿童绘本|8.0244118653763348|8.0244118653763348|9|12.4286|45|13|0
+104|考试教辅|8.5623522622286732|8.5623522622286732|9|7.8571|183|8|0
+105|文创笔记本|5.1891337077139434|5.1891337077139434|6|8.0000|39|8|0
+106|文学书签|3.3277259956113818|3.3277259956113818|4|4.7143|31|5|0
+calendar_date|is_weekend|is_holiday
+-------------|----------|----------
+2026-12-16|0|0
+scenario|raw_prediction|avg_7|current_stock|forecast_units|safety_stock|suggested_units
+--------|--------------|-----|-------------|--------------|------------|---------------
+demo_only|5.2|3.4|7|6|4|3
+PASS: batch counts, source inventory, rolling average, rounding and replenishment

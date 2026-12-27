@@ -1,0 +1,1 @@
+SELECT reason_type AS 事由, COUNT(*) AS 笔数, SUM(CASE WHEN direction = N'收' THEN amount ELSE 0 END) AS 收入合计, SUM(CASE WHEN direction = N'付' THEN amount ELSE 0 END) AS 支出合计, SUM(CASE WHEN direction = N'收' THEN amount ELSE -amount END) AS 净额 FROM dbo.fund_flow GROUP BY reason_type ORDER BY reason_type

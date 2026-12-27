@@ -1,0 +1,25 @@
+{
+  "id": "Q01",
+  "question": "列出当前所有已上架且还能卖的商品，给出商品编号、名称、类别、售价和可售数量。",
+  "status": "ok",
+  "elapsed_ms": 993,
+  "usage": {
+    "prompt_tokens": 19489,
+    "completion_tokens": 178,
+    "total_tokens": 19667
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT g.id AS 商品编号, g.name AS 商品名称, g.category AS 类别, CAST(g.price AS decimal(19,2)) AS 售价, CAST(g.stock_total - g.reserved_qty AS int) AS 可售数量 FROM dbo.goods g WHERE g.on_shelf = 1 AND (g.stock_total - g.reserved_qty) > 0 ORDER BY g.id\",\"tables\":[\"dbo.goods\"],\"conditions\":[\"on_shelf = 1（已上架）\",\"stock_total - reserved_qty > 0（可售量大于 0，即还能卖）\",\"按商品编号升序输出\"],\"assumptions\":[\"可售量按业务口径 stock_total - reserved_qty 计算\",\"售价取 goods.price 当前售价，输出两位小数\"]}",
+  "tables": [
+    "dbo.goods"
+  ],
+  "conditions": [
+    "on_shelf = 1（已上架）",
+    "stock_total - reserved_qty > 0（可售量大于 0，即还能卖）",
+    "按商品编号升序输出"
+  ],
+  "assumptions": [
+    "可售量按业务口径 stock_total - reserved_qty 计算",
+    "售价取 goods.price 当前售价，输出两位小数"
+  ]
+}

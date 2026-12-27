@@ -1,0 +1,30 @@
+{
+  "sample_run_id": 1,
+  "sample_finished_at": "2026-12-26T09:36:48.166000",
+  "prediction_date": "2026-12-16",
+  "selection_run_id": 1,
+  "fixtures": {
+    "older_valid_run_id": 2,
+    "wrong_date_run_id": 3,
+    "incomplete_run_id": 4,
+    "failed_run_id": 5
+  },
+  "goods_current_stock": {
+    "101": 49,
+    "102": 26,
+    "103": 45,
+    "104": 183,
+    "105": 5,
+    "106": 31
+  },
+  "goods_suggested_units": {
+    "101": 0,
+    "102": 0,
+    "103": 0,
+    "104": 0,
+    "105": 9,
+    "106": 0
+  },
+  "input_sha256": "cf2a4cb02e2e9c92f5a99706287cb8a03ce8597efcb5ca3e4e1e7357f7f28a41",
+  "generated_at": "2026-12-26T17:36:48.293453"
+}

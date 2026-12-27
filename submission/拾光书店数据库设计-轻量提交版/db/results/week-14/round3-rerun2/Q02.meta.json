@@ -1,0 +1,24 @@
+{
+  "id": "Q02",
+  "question": "找出需要补资料的商品：已上架但还没有定价的，以及尚未上架的商品，列出编号、名称、上架状态和售价。",
+  "status": "ok",
+  "elapsed_ms": 1050,
+  "usage": {
+    "prompt_tokens": 18687,
+    "completion_tokens": 156,
+    "total_tokens": 18843
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT g.id AS 商品编号, g.name AS 商品名称, g.on_shelf AS 上架状态, g.price AS 售价 FROM dbo.goods AS g WHERE (g.on_shelf = 1 AND g.price IS NULL) OR g.on_shelf = 0 ORDER BY g.on_shelf ASC, g.id ASC\",\"tables\":[\"dbo.goods\"],\"conditions\":[\"筛选条件：(on_shelf = 1 且 price IS NULL) 或 on_shelf = 0\",\"无日期区间，无连接\"],\"assumptions\":[\"on_shelf 为 bit，1 表示已上架、0 表示未上架\",\"售价直接取 goods.price，未定价即为 NULL\"]}",
+  "tables": [
+    "dbo.goods"
+  ],
+  "conditions": [
+    "筛选条件：(on_shelf = 1 且 price IS NULL) 或 on_shelf = 0",
+    "无日期区间，无连接"
+  ],
+  "assumptions": [
+    "on_shelf 为 bit，1 表示已上架、0 表示未上架",
+    "售价直接取 goods.price，未定价即为 NULL"
+  ]
+}

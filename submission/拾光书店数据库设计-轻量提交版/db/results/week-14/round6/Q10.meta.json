@@ -1,0 +1,25 @@
+{
+  "id": "Q10",
+  "question": "找出当前库存最少的 5 个在售商品，给出编号、名称、售价和可售数量，库存少的排在前面。",
+  "status": "ok",
+  "elapsed_ms": 971,
+  "usage": {
+    "prompt_tokens": 19493,
+    "completion_tokens": 189,
+    "total_tokens": 19682
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"SELECT TOP (5) g.id AS 商品编号, g.name AS 商品名称, CAST(g.price AS decimal(10,2)) AS 售价, CAST(g.stock_total - g.reserved_qty AS int) AS 可售数量 FROM dbo.goods g WHERE g.on_shelf = 1 ORDER BY (g.stock_total - g.reserved_qty) ASC, g.id ASC\",\"tables\":[\"dbo.goods\"],\"conditions\":[\"筛选在售商品：on_shelf = 1\",\"可售数量 = stock_total - reserved_qty\",\"按可售数量升序取前 5 个，并列时按商品编号升序\"],\"assumptions\":[\"“在售”按 goods.on_shelf = 1 判断\",\"“库存最少”按可售数量（stock_total - reserved_qty）排序，而非在架总量\"]}",
+  "tables": [
+    "dbo.goods"
+  ],
+  "conditions": [
+    "筛选在售商品：on_shelf = 1",
+    "可售数量 = stock_total - reserved_qty",
+    "按可售数量升序取前 5 个，并列时按商品编号升序"
+  ],
+  "assumptions": [
+    "“在售”按 goods.on_shelf = 1 判断",
+    "“库存最少”按可售数量（stock_total - reserved_qty）排序，而非在架总量"
+  ]
+}

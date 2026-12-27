@@ -1,0 +1,31 @@
+{
+  "id": "Q16",
+  "question": "统计 2026 年 9 月每个商品的净收入（扣除退货退款后的实收），列出商品名称、净销量和净收入，按净收入从高到低。",
+  "status": "ok",
+  "elapsed_ms": 2069,
+  "usage": {
+    "prompt_tokens": 19054,
+    "completion_tokens": 525,
+    "total_tokens": 19579
+  },
+  "response_model": "deepseek-flash",
+  "raw": "{\"sql\":\"WITH sale_line AS (SELECT si.id AS sale_item_id, si.goods_id, si.quantity, s.paid_amount, s.subtotal_amount, si.quantity * si.unit_price AS line_amount FROM dbo.sale_item si JOIN dbo.sale s ON s.id = si.sale_id WHERE s.sold_at >= '2026-09-01' AND s.sold_at < DATEADD(day, 1, '2026-09-30')), ret AS (SELECT gri.sale_item_id, SUM(gri.quantity) AS return_qty, SUM(gri.refund_amount) AS refund_amount FROM dbo.goods_return_item gri JOIN dbo.goods_return gr ON gr.id = gri.return_id GROUP BY gri.sale_item_id), line_net AS (SELECT sl.goods_id, sl.quantity - ISNULL(r.return_qty, 0) AS net_qty, CASE WHEN sl.subtotal_amount = 0 THEN 0 ELSE sl.paid_amount * sl.line_amount / sl.subtotal_amount END - ISNULL(r.refund_amount, 0) AS net_revenue FROM sale_line sl LEFT JOIN ret r ON r.sale_item_id = sl.sale_item_id) SELECT g.name AS 商品名称, SUM(ln.net_qty) AS 净销量, CAST(SUM(ln.net_revenue) AS decimal(19,2)) AS 净收入 FROM line_net ln JOIN dbo.goods g ON g.id = ln.goods_id GROUP BY g.id, g.name ORDER BY 净收入 DESC, g.id ASC\",\"tables\":[\"dbo.sale\",\"dbo.sale_item\",\"dbo.goods_return\",\"dbo.goods_return_item\",\"dbo.goods\"],\"conditions\":[\"销售单按 sale.sold_at 落在 2026-09-01 至 2026-09-30（半开区间）筛选\",\"sale_item 通过 sale_id 关联 sale\",\"goods_return_item 通过 sale_item_id 关联 sale_item，退货按原销售归集，不按退货时间筛选\",\"goods 通过 id 关联 sale_item.goods_id\"],\"assumptions\":[\"净销量 = 销售数量 - 退货数量，按商品汇总\",\"净收入 = 按原价占比分摊到该行的实收 - 该行退款；整单实收按行原价占比分摊\",\"退货退款按原销售明细归集，晚于统计区间的退货仍冲减原销售所在区间\"]}",
+  "tables": [
+    "dbo.sale",
+    "dbo.sale_item",
+    "dbo.goods_return",
+    "dbo.goods_return_item",
+    "dbo.goods"
+  ],
+  "conditions": [
+    "销售单按 sale.sold_at 落在 2026-09-01 至 2026-09-30（半开区间）筛选",
+    "sale_item 通过 sale_id 关联 sale",
+    "goods_return_item 通过 sale_item_id 关联 sale_item，退货按原销售归集，不按退货时间筛选",
+    "goods 通过 id 关联 sale_item.goods_id"
+  ],
+  "assumptions": [
+    "净销量 = 销售数量 - 退货数量，按商品汇总",
+    "净收入 = 按原价占比分摊到该行的实收 - 该行退款；整单实收按行原价占比分摊",
+    "退货退款按原销售明细归集，晚于统计区间的退货仍冲减原销售所在区间"
+  ]
+}
